@@ -5,6 +5,14 @@
   background: #100e10;
   --line: #49363a;
   --accent: #ffa0a7;
+  --surface: #1b1619;
+  --surface-input: #100d10;
+  --surface-secondary: #30282b;
+  --text-muted: #d7c9cc;
+  --input-border: #786167;
+  --button-background: #aa2139;
+  --button-border: #ca435b;
+  --card-accent: #b6394b;
 }
 * {
   box-sizing: border-box;
@@ -23,7 +31,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #100d10;
+  background: var(--surface-input);
 }
 header a {
   font-weight: 900;
@@ -51,7 +59,7 @@ a {
   color: var(--accent);
 }
 p {
-  color: #d7c9cc;
+  color: var(--text-muted);
   line-height: 1.6;
 }
 nav {
@@ -64,12 +72,12 @@ nav a,
 form,
 section section {
   border: 1px solid var(--line);
-  background: #1b1619;
+  background: var(--surface);
   padding: 1.3rem;
 }
 nav a {
   text-decoration: none;
-  border-top: 3px solid #b6394b;
+  border-top: 3px solid var(--card-accent);
 }
 nav h2 {
   color: white;
@@ -90,20 +98,20 @@ button {
   padding: 0.7rem;
 }
 input {
-  background: #100d10;
-  border: 1px solid #786167;
+  background: var(--surface-input);
+  border: 1px solid var(--input-border);
   color: white;
   width: 100%;
 }
 button {
-  background: #aa2139;
-  border: 1px solid #ca435b;
+  background: var(--button-background);
+  border: 1px solid var(--button-border);
   color: white;
   font-weight: bold;
   cursor: pointer;
 }
 .secondary {
-  background: #30282b;
+  background: var(--surface-secondary);
 }
 button:disabled {
   opacity: 0.6;
@@ -136,9 +144,9 @@ dd {
   outline-offset: 3px;
 }
 select {
-  background: #100d10;
+  background: var(--surface-input);
   color: white;
-  border: 1px solid #786167;
+  border: 1px solid var(--input-border);
   padding: 0.7rem;
   font: inherit;
 }
