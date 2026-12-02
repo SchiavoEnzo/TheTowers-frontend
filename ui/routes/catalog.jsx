@@ -22,6 +22,11 @@ export default function Catalog() {
       <Link to="/central">← Central</Link>
       <h1>{catalogs[kind]}</h1>
       <Form method="get">
+        {kind === "homebrews" && <label>Categoria<select name="category" defaultValue={query.get("category") || ""}>
+          <option value="">Todas</option><option value="ritual">Rituais</option><option value="ability">Habilidades</option>
+          <option value="threat">Ameaças</option><option value="item">Itens</option>
+          <option value="object">Objetos</option><option value="money">Tipos de dinheiro</option>
+        </select></label>}
         <label>
           Pesquisar por nome
           <input name="q" defaultValue={query.get("q") || ""} />
@@ -38,15 +43,21 @@ export default function Catalog() {
           <Link to="/agentes/novo">+ Criar agente</Link>
         </p>
       )}
+      {kind === "homebrews" && <div className="catalog-actions">
+        <Link to="/rituais/novo">+ Criar ritual</Link><Link to="/objetos/novo">+ Criar objeto</Link><Link to="/dinheiro/novo">+ Criar tipo de dinheiro</Link>
+      </div>}
+      {kind === "objects" && <p><Link to="/objetos/novo">+ Criar objeto</Link></p>}
+      {kind === "money" && <p><Link to="/dinheiro/novo">+ Criar tipo de dinheiro</Link></p>}
       <nav>
-        {rows.map(({ _id, data }) => (
-          <Link key={_id} to={"/ficha/" + kind + "/" + _id}>
+        {rows.map(({ _id, data, kind: resource }) => {
+          const target = kind === "homebrews" && ["objects", "money"].includes(resource) ? resource : kind;
+          return <Link key={_id} to={"/ficha/" + target + "/" + _id}>
             <small>
-              {data.class || data.element || data.category || catalogs[kind]}
+              {data.class || data.element || data.category || catalogs[target]}
             </small>
             <h2>{recordName(data)}</h2>Abrir dossiê →
           </Link>
-        ))}
+        })}
       </nav>
       {!rows.length && <p>Nenhum registro encontrado.</p>}
       {rows.length === 100 && <Link to={"?" + next}>Próxima página →</Link>}

@@ -27,6 +27,8 @@ export const catalogs = {
   threats: "Ameaças",
   campaigns: "Campanhas",
   homebrews: "Homebrew",
+  objects: "Objetos do inventário",
+  money: "Tipos de dinheiro",
 };
 export function checkKind(kind) {
   if (!Object.hasOwn(catalogs, kind))

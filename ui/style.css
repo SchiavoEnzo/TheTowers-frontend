@@ -34,9 +34,15 @@ header {
   background: var(--surface-input);
 }
 header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   font-weight: 900;
   color: white;
   text-decoration: none;
+}
+header a img {
+  flex-shrink: 0;
 }
 header span,
 small {
@@ -142,6 +148,37 @@ dd {
 :focus-visible {
   outline: 3px solid white;
   outline-offset: 3px;
+}
+.ritual-form { max-width: 48rem; }
+.object-form { max-width: 48rem; }
+.catalog-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0; }
+.money-type-form textarea { width: 100%; padding: .7rem; color: inherit; background: var(--surface-input); border: 1px solid var(--input-border); border-radius: .25rem; font: inherit; resize: vertical; }
+.character-money { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem; }
+.money-entry { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.money-entry h4 { margin: .5rem 0; }
+.money-amount { font-size: 1.5rem; font-weight: 700; margin: .5rem 0; }
+.money-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.character-dossier .money-search-form, .character-dossier .money-amount-form { max-width: none; margin: 1rem 0; padding: 1rem; }
+.character-money select { width: 100%; min-width: 0; }
+.object-form textarea { width: 100%; padding: .7rem; color: inherit; background: var(--surface-input); border: 1px solid var(--input-border); border-radius: .25rem; font: inherit; resize: vertical; }
+.object-fields { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.object-fields label { min-width: 0; }
+.object-fields label:has(textarea) { grid-column: 1 / -1; }
+.object-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.object-values > div { min-width: 0; }
+.object-values dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.object-details { min-width: 0; }
+.character-dossier .object-link-form { max-width: none; margin-top: 1rem; padding: 1rem; }
+.object-link-form select { width: 100%; min-width: 0; }
+.ritual-form textarea { width: 100%; padding: .7rem; color: inherit; background: var(--surface-input); border: 1px solid var(--input-border); border-radius: .25rem; font: inherit; resize: vertical; }
+.ritual-fields { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ritual-fields label { min-width: 0; }
+.ritual-fields label:has(textarea), .ritual-hint { grid-column: 1 / -1; }
+.ritual-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.ritual-values > div { min-width: 0; }
+.ritual-values dd, .ritual-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .ritual-fields, .ritual-values, .object-fields, .object-values { grid-template-columns: minmax(0, 1fr); }
 }
 select {
   background: var(--surface-input);

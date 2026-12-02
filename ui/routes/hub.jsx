@@ -15,7 +15,7 @@ export default function Hub() {
       <h1>Arquivo de campo</h1>
       <p>Operador · {profile.name || email}</p>
       <nav>
-        {Object.entries(catalogs).map(([key, label], i) => (
+        {Object.entries(catalogs).filter(([key]) => !["objects", "money"].includes(key)).map(([key, label], i) => (
           <Link key={key} to={"/arquivo/" + key}>
             <small>DOSSIÊ　0{i + 1}</small>
             <h2>{label}</h2>Abrir arquivo →

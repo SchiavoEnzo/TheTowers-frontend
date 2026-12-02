@@ -1,3 +1,5 @@
+import { readRitual } from './ritual.js';
+
 export const attributes = [
   ['agility', 'Agilidade', 'AGI'], ['strengh', 'Força', 'FOR'],
   ['intelect', 'Intelecto', 'INT'], ['charisma', 'Carisma', 'CAR'],
@@ -75,8 +77,11 @@ export function readDossier(data) {
   }
   for (const key of ['attacks', 'abilities', 'rituals', 'inventory']) {
     sheet[key] = (Array.isArray(saved[key]) ? saved[key] : [])
+      .map((entry) => key === 'inventory' && entry && typeof entry === 'object' ? {
+        ...entry, name: entry.caractheristics?.name ?? entry.name, description: entry.caractheristics?.desc ?? entry.description,
+      } : entry)
       .filter((entry) => entry && typeof entry === 'object' && typeof entry.name === 'string')
-      .map((entry) => ({ ...entry, name: entry.name, description: string(entry.description),
+      .map((entry) => ({ ...(key === 'rituals' ? readRitual(entry) : entry), name: entry.name, description: string(entry.description),
         ...(key === 'attacks' ? { damage: string(entry.damage), bonus: number(entry.bonus) } : {}) }));
   }
   return sheet;

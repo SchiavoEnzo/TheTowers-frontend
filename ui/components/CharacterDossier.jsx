@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { attributes, naturals, resources, skills, tabs, readDossier, withDossier, rollDice } from './character.js';
+import RitualFields, { RitualValues } from './RitualFields';
+import { ritualFromForm } from './ritual.js';
+import ObjectFields, { ObjectValues } from './ObjectFields';
+import { inventoryEntryFromForm } from './object.js';
+import LinkedObjects from './LinkedObjects';
+import CharacterMoney from './CharacterMoney';
+import { withMoneyBalance } from './money.js';
 
 function Field({ label, value, onChange, type = 'text', min, max, required = false, disabled = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
@@ -22,18 +29,27 @@ function Resource({ label, value, max, color, onChange, disabled }) {
   </div>;
 }
 
-function EntryForm({ tab, onAdd, onCancel, busy, editing }) {
+function EntryForm({ tab, onAdd, onCancel, busy, editing, initial = {}, updating = false }) {
+  const [error, setError] = useState('');
   return <form className="dossier-entry-form" onSubmit={(event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    onAdd({ name: form.get('name').trim(), description: form.get('description').trim(),
-      ...(tab === 'attacks' ? { damage: form.get('damage').trim(), bonus: Number(form.get('bonus')) } : {}) });
+    try {
+      setError('');
+      if (tab === 'inventory') { onAdd(inventoryEntryFromForm(form, initial)); return; }
+      onAdd({ ...initial, name: form.get('name').trim(), description: form.get('description').trim(),
+        ...(tab === 'rituals' ? ritualFromForm(form) : {}),
+        ...(tab === 'attacks' ? { damage: form.get('damage').trim(), bonus: Number(form.get('bonus')) } : {}) });
+    } catch (failure) { setError(failure.message); }
   }}>
-    <label>Nome<input name="name" required maxLength={120} /></label>
+    {tab !== 'inventory' && <label>Nome<input name="name" required pattern=".*\S.*" maxLength={8192} defaultValue={initial.name || ''} /></label>}
     {tab === 'attacks' && <div className="dossier-inline-fields"><label>Dano (ex.: 2d6+3)<input name="damage" maxLength={60} /></label>
       <label>Bônus de ataque<input name="bonus" type="number" required defaultValue={0} /></label></div>}
-    <label>Descrição<textarea name="description" maxLength={8192} rows={4} /></label>
-    <div className="dossier-actions"><button disabled={busy}>{editing ? 'Adicionar' : 'Salvar'}</button><button type="button" className="secondary" disabled={busy} onClick={onCancel}>Cancelar</button></div>
+    {tab === 'rituals' && <RitualFields initial={initial} disabled={busy} />}
+    {tab === 'inventory' ? <><p>Os campos com * são obrigatórios.</p><ObjectFields initial={initial} disabled={busy} /></>
+      : <label>Descrição<textarea name="description" maxLength={8192} rows={4} defaultValue={initial.description || ''} /></label>}
+    {error && <p role="alert">{error}</p>}
+    <div className="dossier-actions"><button disabled={busy}>{updating ? 'Aplicar alterações' : editing ? 'Adicionar' : 'Salvar'}</button><button type="button" className="secondary" disabled={busy} onClick={onCancel}>Cancelar</button></div>
   </form>;
 }
 
@@ -44,6 +60,8 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   const data = draft?.data ?? savedData;
   const [tab, setTab] = useState('attacks');
   const [adding, setAdding] = useState(false);
+  const [entryIndex, setEntryIndex] = useState(null);
+  const [moneyFormOpen, setMoneyFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -55,7 +73,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     setBusy(true); setError(''); setNotice('');
     try {
       const saved = await api(`${kind}/${encodeURIComponent(record._id)}`, 'PUT', next);
-      setData(saved.data); setDraft(null); setAdding(false); setNotice('Dossiê salvo.');
+      setData(saved.data); setDraft(null); setAdding(false); setMoneyFormOpen(false); setNotice('Dossiê salvo.');
     } catch (failure) {
       setError(failure instanceof Response ? 'Sua sessão expirou. Entre novamente para salvar.' : failure.message);
     } finally { setBusy(false); }
@@ -75,12 +93,35 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   function changeSheet(key, value) {
     setDraft((previous) => ({ ...previous, sheet: { ...previous.sheet, [key]: value } }));
   }
+  function changeLinkedObjects(ids) {
+    const next = { ...data, habilities: { ...data.habilities, 'atained-objects': ids } };
+    if (editing) setDraft((previous) => ({ ...previous, data: next }));
+    else save(next);
+  }
+  async function changeMoney(change) {
+    setError(''); setNotice('');
+    try {
+      if (editing) {
+        const next = withMoneyBalance(data, change);
+        setDraft((previous) => ({ ...previous, data: next }));
+      } else {
+        setBusy(true);
+        const body = { character: record._id, kind, ...(change.remove ? {} : { amount: change.amount }) };
+        const saved = await api(`money/${encodeURIComponent(change.id)}/balance`, change.remove ? 'DELETE' : 'PUT', body);
+        setData(saved.data); setNotice('Dinheiro do personagem salvo.');
+      }
+      return true;
+    } catch (failure) {
+      setError(failure instanceof Response ? 'Sua sessão expirou. Entre novamente para salvar.' : failure.message);
+      return false;
+    } finally { setBusy(false); }
+  }
   function cancelEditing() {
-    setDraft(null); setAdding(false); setError(''); setNotice('');
+    setDraft(null); setAdding(false); setMoneyFormOpen(false); setError(''); setNotice('');
   }
   function submitCustomization(event) {
     event.preventDefault();
-    if (!editing || busy || adding) return;
+    if (!editing || busy || adding || moneyFormOpen) return;
     const next = withDossier(data, sheet);
     for (const key of ['origin', 'personality', 'history', 'wishes']) {
       if (!next.caractheristics[key]?.trim()) delete next.caractheristics[key];
@@ -108,9 +149,9 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           <button type="button" disabled={busy} aria-pressed={editing} onClick={() => {
             if (editing) { cancelEditing(); return; }
             setDraft({ data: structuredClone(savedData), sheet: readDossier(savedData) });
-            setAdding(false); setNotice(''); setError('');
+            setAdding(false); setMoneyFormOpen(false); setNotice(''); setError('');
           }}>Personalização</button>
-          {editing && <><button type="submit" form="dossier-customization" className="dossier-save" disabled={busy || adding}>{busy ? 'Salvando…' : 'Salvar'}</button>
+          {editing && <><button type="submit" form="dossier-customization" className="dossier-save" disabled={busy || adding || moneyFormOpen}>{busy ? 'Salvando…' : 'Salvar'}</button>
             <button type="button" className="secondary" disabled={busy} onClick={cancelEditing}>Cancelar</button></>}
         </div>}</div></div>
     {editing && <form id="dossier-customization" onSubmit={submitCustomization} /> }
@@ -196,11 +237,11 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                   : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
                     : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
                 if (next !== null) {
-                  event.preventDefault(); setTab(tabs[next][0]); setAdding(false);
+                  event.preventDefault(); setTab(tabs[next][0]); setAdding(false); setMoneyFormOpen(false);
                   event.currentTarget.parentElement.querySelectorAll('[role="tab"]')[next].focus();
                 }
               }}
-              onClick={() => { setTab(key); setAdding(false); }}>{label}</button>)}</div>
+              onClick={() => { setTab(key); setAdding(false); setMoneyFormOpen(false); }}>{label}</button>)}</div>
           <form className="dossier-dice" onSubmit={(event) => { event.preventDefault(); roll(expression, expression); }}>
             <label htmlFor="dice-expression">Rolar dados</label><div><input id="dice-expression" value={expression} maxLength={30} onChange={(event) => setExpression(event.target.value)} required placeholder="2d6+3" />
               <button aria-label="Rolar dados" title="Rolar dados">◇</button></div></form>
@@ -213,21 +254,28 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                   onChange={(event) => changeData('caractheristics', key, event.target.value)} />
                 : <p>{identity[key] || 'Ainda não informado.'}</p>}</div>)}
             </div> : <>
-              <div className="dossier-section-heading"><h2>{tabs.find(([key]) => key === tab)[1]}</h2>{canEdit && !adding && <button type="button" disabled={busy} onClick={() => setAdding(true)}>
-                + {{ attacks: 'Novo ataque', abilities: 'Nova habilidade', rituals: 'Novo ritual', inventory: 'Novo item' }[tab]}</button>}</div>
-              {adding && <EntryForm key={tab} tab={tab} busy={busy} editing={editing} onCancel={() => setAdding(false)} onAdd={(entry) => saveSheet({ ...sheet, [tab]: [...sheet[tab], entry] })} />}
+              <div className="dossier-section-heading"><h2>{tabs.find(([key]) => key === tab)[1]}</h2>{canEdit && !adding && <button type="button" disabled={busy || moneyFormOpen} onClick={() => { setEntryIndex(null); setAdding(true); }}>
+                + {{ attacks: 'Novo ataque', abilities: 'Nova habilidade', rituals: 'Novo ritual', inventory: 'Novo objeto' }[tab]}</button>}</div>
+              {adding && <EntryForm key={tab + ':' + entryIndex} tab={tab} busy={busy} editing={editing}
+                initial={entryIndex === null ? undefined : sheet[tab][entryIndex]} updating={entryIndex !== null}
+                onCancel={() => setAdding(false)} onAdd={(entry) => saveSheet({ ...sheet,
+                  [tab]: entryIndex === null ? [...sheet[tab], entry] : sheet[tab].map((previous, index) => index === entryIndex ? entry : previous) })} />}
               {!sheet[tab].length && !adding && <div className="dossier-empty"><span aria-hidden="true">◇</span><h3>{{ attacks: 'Você ainda não possui ataques', abilities: 'Nenhuma habilidade cadastrada', rituals: 'Nenhum ritual cadastrado', inventory: 'Inventário vazio' }[tab]}</h3><p>Os registros do personagem aparecerão aqui.</p></div>}
               <div className="dossier-entries">{sheet[tab].map((entry, index) => <div className="dossier-entry" key={index}><h3>{entry.name}</h3>
                 {tab === 'attacks' && <p className="attack-values">Bônus {entry.bonus >= 0 ? '+' : ''}{entry.bonus} · Dano {entry.damage || 'Não informado'}</p>}
-                <p>{entry.description}</p><div className="dossier-actions">{tab === 'attacks' && <><button type="button" onClick={() => roll(entry.name, '1d20', entry.bonus)}>Rolar ataque</button>
+                {tab === 'rituals' && <RitualValues entry={entry} />}
+                {tab === 'inventory' ? <ObjectValues data={entry} /> : <p>{entry.description}</p>}<div className="dossier-actions">{tab === 'attacks' && <><button type="button" onClick={() => roll(entry.name, '1d20', entry.bonus)}>Rolar ataque</button>
                   {entry.damage && <button type="button" className="secondary" onClick={() => roll('Dano · ' + entry.name, entry.damage)}>Rolar dano</button>}</>}
-                  {canEdit && <button type="button" className="secondary" disabled={busy} onClick={() => {
+                  {canEdit && ['rituals', 'inventory'].includes(tab) && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
+                    setEntryIndex(index); setAdding(true);
+                  }}>{tab === 'rituals' ? 'Editar ritual' : 'Editar objeto'}</button>}
+                  {canEdit && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
                     if (window.confirm(`Remover “${entry.name}” do dossiê?`)) saveSheet({ ...sheet, [tab]: sheet[tab].filter((_, position) => position !== index) });
-                  }}>Remover</button>}</div></div>)}</div>
-              {tab === 'inventory' && [['atained-objects', 'Objetos vinculados'], ['money', 'Dinheiro vinculado']].map(([key, label]) =>
-                <div className="dossier-linked" key={key}><h3>{label} · {data.habilities[key]?.length || 0}</h3>
-                  {!data.habilities[key]?.length ? <p>Nenhum registro vinculado.</p> : <ul>{data.habilities[key].map((id) => <li key={id}><code>{id}</code></li>)}</ul>}
-                </div>)}
+                  }}>{tab === 'inventory' ? 'Excluir objeto' : 'Remover'}</button>}</div></div>)}</div>
+              {tab === 'inventory' && <LinkedObjects ids={data.habilities['atained-objects'] || []} canEdit={canEdit} busy={busy || adding || moneyFormOpen} onChange={changeLinkedObjects} />}
+              {tab === 'inventory' && <CharacterMoney key={editing ? 'draft' : 'saved'} ids={data.habilities.money || []}
+                balances={data.habilities['money-balances'] || {}} canEdit={canEdit} busy={busy || adding}
+                onChange={changeMoney} onFormStateChange={setMoneyFormOpen} />}
             </>}
           </div>
         </section>

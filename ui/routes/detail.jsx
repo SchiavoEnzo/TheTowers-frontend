@@ -1,11 +1,14 @@
 import React from "react";
 import CharacterDossier from "../components/CharacterDossier";
+import RitualDetail from "../components/RitualDetail";
+import ObjectDetail from "../components/ObjectDetail";
+import MoneyDetail from "../components/MoneyDetail";
 import { Link, useLoaderData, useParams } from "react-router";
 import { api, catalogs, checkKind, recordName } from "../api";
 export async function loader({ params }) {
   checkKind(params.kind);
   const record = await api(params.kind + "/" + encodeURIComponent(params.id));
-  if (["agents", "threats"].includes(params.kind)) {
+  if (["agents", "threats", "objects", "money"].includes(params.kind) || params.kind === "homebrews" && record.data.category === "ritual") {
     const profile = await api("profile");
     return { ...record, canEdit: record.owner === profile._id };
   }
@@ -61,6 +64,9 @@ export default function Detail() {
   if (["agents", "threats"].includes(kind)) {
     return <CharacterDossier key={kind + ":" + recordId} record={record} kind={kind} canEdit={record.canEdit} />;
   }
+  if (kind === "homebrews" && data.category === "ritual") return <RitualDetail key={recordId} record={record} />;
+  if (kind === "objects") return <ObjectDetail key={recordId} record={record} />;
+  if (kind === "money") return <MoneyDetail key={recordId} record={record} />;
   return (
     <>
       <Link to={"/arquivo/" + kind}>← {catalogs[kind]}</Link>

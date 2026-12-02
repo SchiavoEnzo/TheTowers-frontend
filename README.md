@@ -36,3 +36,31 @@ Agentes e ameaças exibem atributos, recursos, defesa e perícias em uma ficha r
 Os dados adicionais são salvos em `habilities.extras.dossier`, pela rota PUT já existente. Os valores de treino e outros bônus são somados em `habilities.lasts` para manter a mesa compatível. As oito habilidades do círculo vêm diretamente de `habilities.main` (cinco principais) e `habilities.naturals` (três naturais). Os recursos leem e salvam os máximos em `atributes.pv`, `dp`, `shield`, `defense`, `sanity` e `ammo`, e os atuais nas respectivas chaves `current-*`. Armadura (`shield`) e defesa (`defense`) são recursos distintos. Fichas antigas usam os máximos como atuais quando não há valor atual explícito; os valores de vida e determinação salvos pelo dossiê anterior são migrados no próximo salvamento quando não existem campos atuais no modelo. Os campos nativos têm prioridade, inclusive valores zero e negativos. A imagem do círculo fica em `public/images/character-circle.png`.
 
 Os testes do dossiê usam `1d20 + bônus`, como a mesa atual; o atributo da perícia é informativo. Ataques permitem bônus e expressões de dano, como `2d6+3`. Rolagens do dossiê são locais e não entram no histórico da campanha.
+
+## Objetos de inventário
+
+Na Central, abra **Homebrew** e filtre a categoria **Objetos**, com busca por nome e paginação. Use **Criar objeto**, preencha os dados de identificação, estado, recursos, danos e benefícios e salve. Ao abrir um objeto, os botões **Editar objeto** e **Excluir objeto** usam o CRUD de `/api/objects`. A exclusão pede confirmação e a API impede excluir objetos ainda vinculados a fichas. O acesso antigo por `/arquivo/objects` continua disponível.
+
+Na aba **Inventário** das fichas, **Novo objeto** cria uma entrada com todos os campos do modelo base. As entradas podem ser editadas e excluídas; notas antigas são preservadas e podem ser complementadas ao editar. Fora da Personalização, as alterações são salvas imediatamente. Durante a Personalização, aplique as alterações da entrada e depois salve a ficha; Cancelar descarta o rascunho.
+
+Em **Objetos vinculados**, pesquise um objeto do catálogo e clique em **Vincular objeto**. A ficha exibe seus dados e permite abrir o registro ou **Desvincular objeto**. Desvincular remove apenas a referência; para excluir o registro, salve a desvinculação em todas as fichas e use a exclusão no catálogo. Esses vínculos também respeitam o salvamento e cancelamento da Personalização. Fichas compartilhadas são somente leitura.
+
+Os campos obrigatórios seguem o modelo da API: nome, descrição, idade/tempo de existência, formação/fabricação, estado do objeto e descrição/estado dos benefícios. Os campos opcionais vazios são omitidos; zero, valores negativos e frações são preservados nos campos numéricos. Os testes de objetos cobrem a conversão do formulário, validação, permissões, proteção de vínculos e compatibilidade com inventários antigos.
+
+## Tipos de dinheiro e quantias
+
+O **Homebrew** reúne objetos, tipos de dinheiro e os cadastros anteriores. O filtro **Tipos de dinheiro** lista os tipos cadastrados. Use **Criar tipo de dinheiro** para informar nome e descrição; a consulta do tipo permite editar ou excluir. A quantidade é individual de cada personagem. A consulta unificada usa o campo `kind` dos resultados para abrir o detalhe correto, sem duplicar registros entre catálogos.
+
+Na aba **Inventário**, a seção **Dinheiro do personagem** permite **Adicionar dinheiro**: pesquise um tipo cadastrado, selecione-o e informe a quantidade. Use **Editar quantia** para atualizar o valor ou **Remover dinheiro** para retirar o vínculo da ficha. Zero e valores fracionários são aceitos; quantidades negativas são rejeitadas. Vínculos antigos aparecem com **Quantidade não informada** até receberem um valor.
+
+Fora da Personalização, as alterações usam `PUT` ou `DELETE /api/money/{tipoId}/balance`, com o ID e tipo da ficha; o controller atualiza apenas o dinheiro desse personagem. Durante a Personalização, **Adicionar quantia** ou **Aplicar quantia** prepara o rascunho: clique em **Salvar** na ficha para persistir ou **Cancelar** para descartá-lo. O salvamento da ficha fica desabilitado enquanto o formulário de quantia estiver aberto. As quantidades ficam em `habilities["money-balances"]`, associadas aos tipos de `habilities.money`.
+
+Tipos em uso por qualquer ficha não podem ser excluídos do Homebrew; primeiro remova os vínculos e salve as fichas. A API exige propriedade tanto do personagem quanto do tipo para alterar quantias. Fichas compartilhadas exibem quantidades em modo somente leitura e não revelam cadastros de tipos privados aos quais o visitante não tem acesso.
+
+## Rituais
+
+Em **Homebrew**, filtre a categoria **Rituais** e use **Criar ritual**. O formulário (`/rituais/novo`) inclui nome, descrição, elementos separados por vírgula, área, círculo, execução, alcance, efeito, resistências, dados base e dados finais máximos. Ao abrir o ritual, use **Editar ritual** ou **Excluir ritual**; a exclusão pede confirmação. Os dados usam o CRUD autenticado de `/api/homebrews`, com `category: "ritual"`, e só o proprietário pode alterá-los.
+
+A aba **Rituais** das fichas de agentes e ameaças também permite adicionar, editar e remover entradas com todos esses campos. Fora da Personalização, a alteração é salva imediatamente; durante a Personalização, use **Aplicar alterações** no ritual e depois **Salvar** na ficha. Cancelar a Personalização descarta o rascunho. Fichas compartilhadas continuam somente leitura. Rituais já existentes podem ser abertos e complementados sem migração.
+
+Dados base e dados finais máximos são quantidades inteiras não negativas, como `2` e `6`, e o máximo final não pode ficar abaixo da base. Esses campos registram os limites do ritual; não executam rolagens automaticamente. Execute `npm test` para validar a leitura de rituais antigos, os formulários e a preservação dos dados nas fichas.

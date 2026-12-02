@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Towers</title>
+  <desc>Silhueta diagonal preta sobre fundo vermelho escuro, com reflexos brancos.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="64" height="64" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="#861b19" d="M0 0h64v64H0z"/>
+    <path fill="#39100e" d="M0 30 10 19 20 18 31 5 38 0 28 18 24 26 38 23 51 16 64 12v52H0z"/>
+    <path fill="#210b09" d="m0 58 11-17 9-5 13-7 14-3 17-8v46H0z"/>
+    <path fill="#a34438" d="m5 0 13 17 5 2 6 10 6 4 3 6 8 6 6 2 12 8v9H25l-9-16-5-6-4-13L0 20V0z"/>
+    <path fill="#050505" d="M0 0h4l13 16 5 3 7 11 6 4 4 7 10 8 5 1 10 8v6H26L14 46l-4-4-3-11L0 20z"/>
+    <g fill="#f8f5ef">
+      <path d="m3 3 3 2 3 5-4-2z"/>
+      <path d="m8 15 3 2 6 9-4-2z"/>
+      <path d="m21 30 4 3 2 5-4-3z"/>
+      <path d="m32 43 4 2 4 5-5-2z"/>
+      <path d="m45 54 5 2 3 3-6-2z"/>
+    </g>
+  </g>
+</svg>
