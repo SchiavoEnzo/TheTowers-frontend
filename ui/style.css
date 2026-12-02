@@ -153,6 +153,7 @@ dd {
 .object-form { max-width: 48rem; }
 .new-agent-form { max-width: 42rem; }
 .new-agent-form fieldset { min-width: 0; }
+.agent-resource-hint { grid-column: 1 / -1; margin: 0; font-size: .875rem; }
 .new-agent-form .agent-class-groups, .new-agent-form .agent-skill-choices,
 .new-agent-form .agent-base-abilities { grid-template-columns: minmax(0, 1fr); }
 .agent-skill-choices > p { margin: 0; }

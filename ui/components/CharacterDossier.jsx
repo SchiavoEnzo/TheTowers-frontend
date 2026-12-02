@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
-import { attributes, naturals, resources, skills, skillLabels, tabs, readDossier, withDossier, rollDice } from './character.js';
+import {
+  attributes, naturals, resources, derivedResources, existenceLimit, calculatedMaximum,
+  skills, skillLabels, tabs, readDossier, withDossier, rollDice,
+} from './character.js';
 import RitualFields, { RitualValues } from './RitualFields';
 import { ritualFromForm } from './ritual.js';
 import ObjectFields, { ObjectValues } from './ObjectFields';
@@ -10,10 +13,11 @@ import LinkedObjects from './LinkedObjects';
 import CharacterMoney from './CharacterMoney';
 import { withMoneyBalance } from './money.js';
 
-function Field({ label, value, onChange, type = 'text', min, max, required = false, disabled = false }) {
+function Field({ label, value, onChange, type = 'text', min, max, step, required = false, disabled = false, readOnly = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
-    form="dossier-customization" disabled={disabled} min={min} max={max} required={required} maxLength={type === 'text' ? 8192 : undefined}
-    onChange={(event) => onChange(type === 'number' ? (event.target.value === '' ? '' : Number(event.target.value)) : event.target.value)} /></label>;
+    form="dossier-customization" disabled={disabled} min={min} max={max} step={step} required={required} readOnly={readOnly}
+    maxLength={type === 'text' ? 8192 : undefined}
+    onChange={onChange && ((event) => onChange(type === 'number' ? (event.target.value === '' ? '' : Number(event.target.value)) : event.target.value))} /></label>;
 }
 
 function Resource({ label, value, max, color, onChange, disabled }) {
@@ -23,7 +27,7 @@ function Resource({ label, value, max, color, onChange, disabled }) {
       <button type="button" aria-label={`Zerar ${label}`} disabled={disabled || value === 0} onClick={() => onChange(0)}>«</button>
       <button type="button" aria-label={`Diminuir ${label}`} disabled={disabled} onClick={() => onChange(value - 1)}>−</button>
       <strong>{value} <span>/ {max}</span></strong>
-      <button type="button" aria-label={`Aumentar ${label}`} disabled={disabled || value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <button type="button" aria-label={`Aumentar ${label}`} disabled={disabled || value >= max} onClick={() => onChange(Math.min(value + 1, max))}>+</button>
       <button type="button" aria-label={`Restaurar ${label}`} disabled={disabled || value === max} onClick={() => onChange(max)}>»</button>
     </div>
   </div>;
@@ -69,6 +73,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   const [result, setResult] = useState(null);
   const sheet = draft?.sheet ?? readDossier(data);
   const identity = data.caractheristics;
+  const enforceRules = record.characterRulesExempt !== true;
   async function save(next) {
     setBusy(true); setError(''); setNotice('');
     try {
@@ -92,6 +97,9 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   }
   function changeSheet(key, value) {
     setDraft((previous) => ({ ...previous, sheet: { ...previous.sheet, [key]: value } }));
+  }
+  function changeResource(key, part, value) {
+    changeSheet('resources', { ...sheet.resources, [key]: { ...sheet.resources[key], [part]: value } });
   }
   function changeLinkedObjects(ids) {
     const next = { ...data, habilities: { ...data.habilities, 'atained-objects': ids } };
@@ -184,6 +192,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
               entries.map(([key, label, abbr], index) => editing
                 ? <div className={`sigil-node sigil-${group}-${index}`} key={key}>
                   <Field label={label} type="number" required value={data.habilities[group][key]} disabled={busy}
+                    max={enforceRules && key === 'existance' ? existenceLimit : undefined}
                     onChange={(value) => setDraft((previous) => ({ ...previous, data: { ...previous.data,
                       habilities: { ...previous.data.habilities, [group]: { ...previous.data.habilities[group], [key]: value } } } }))} />
                   <b>{abbr}</b></div>
@@ -200,13 +209,22 @@ export default function CharacterDossier({ record, kind, canEdit }) {
               onChange={(value) => key === 'level' ? changeData('atributes', key, value) : changeSheet(key, value)} />
               : <><strong>{key === 'nex' ? value + '%' : value || (value === 0 ? 0 : '—')}</strong><span>{label}</span></>}</div>)}</div>
           <div className="dossier-resource-list" aria-label="Recursos atuais e máximos">
-            {resources.map(([key, label, color]) => editing ? <div key={key} className={'dossier-resource ' + color}>
-              <span>{label}</span><div className="resource-editor-row">{[['current', 'Atual'], ['maximum', 'Máximo']].map(([part, name]) =>
-                <Field key={part} label={label + ' · ' + name} type="number" required value={sheet.resources[key][part]} disabled={busy}
-                  onChange={(value) => changeSheet('resources', { ...sheet.resources, [key]: { ...sheet.resources[key], [part]: value } })} />)}</div>
-            </div> : <Resource key={key} label={label} value={sheet.resources[key].current}
-              max={sheet.resources[key].maximum} color={color} disabled={!canEdit || busy}
-              onChange={(value) => saveSheet({ ...sheet, resources: { ...sheet.resources, [key]: { ...sheet.resources[key], current: value } } })} />)}
+            {resources.map(([key, label, color]) => {
+              const { current, maximum } = sheet.resources[key];
+              if (!editing) return <Resource key={key} label={label} value={current} max={maximum} color={color} disabled={!canEdit || busy}
+                onChange={(value) => saveSheet({ ...sheet, resources: { ...sheet.resources, [key]: { maximum, current: value } } })} />;
+              const base = enforceRules ? derivedResources[key]?.[0] : undefined;
+              return <div key={key} className={'dossier-resource ' + color}>
+                <span>{label}</span><div className="resource-editor-row">
+                  <Field label={`${label} · Atual`} type="number" step="any" required value={current} disabled={busy}
+                    onChange={(value) => changeResource(key, 'current', value)} />
+                  <Field label={`${label} · Máximo`} type="number" step="any" required disabled={busy} readOnly={Boolean(base)}
+                    value={base ? calculatedMaximum(key, sheet.resources[base].maximum) : maximum}
+                    onChange={base ? undefined : (value) => changeResource(key, 'maximum', value)} />
+                </div>
+              </div>;
+            })}
+            {editing && enforceRules && <p className="dossier-hint">Os máximos da Armadura e da Determinação são calculados pela Defesa e pela Sanidade.</p>}
           </div>
           <div className="dossier-defenses">{[['pary', 'Bloqueio'], ['dodge', 'Esquiva']].map(([key, label]) =>
             <div key={key}>{editing ? <Field label={label} type="number" value={data.atributes[key]} disabled={busy} onChange={(value) => changeData('atributes', key, value)} />

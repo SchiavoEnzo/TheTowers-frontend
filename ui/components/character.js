@@ -17,6 +17,13 @@ export const resources = [
   ['sanity', 'Sanidade', 'sanity'], ['ammo', 'Munição', 'ammo'],
 ];
 
+export const derivedResources = { shield: ['defense', 1.75], dp: ['sanity', 2] };
+export const existenceLimit = 10;
+
+export function calculatedMaximum(key, baseValue) {
+  return baseValue === '' ? '' : Number(baseValue) * derivedResources[key][1];
+}
+
 export const skills = [
   ['acrobacy', 'Acrobacia'], ['training', 'Adestramento'],
   ['art', 'Artes'], ['atlethics', 'Atletismo'],

@@ -9,7 +9,7 @@ import {
 } from "react-router";
 import template from "../../examples/agent.json";
 import { api } from "../api";
-import { resources, skillLabels, skills } from "../components/character.js";
+import { resources, derivedResources, calculatedMaximum, skillLabels, skills } from "../components/character.js";
 const attributeLabels = Object.fromEntries(resources.flatMap(([key, label]) => [[key, label + " · Máximo"], ["current-" + key, label + " · Atual"]]));
 const fields = {
   name: "Nome do agente",
@@ -40,8 +40,12 @@ export async function action({ request }) {
       specialties: form.getAll("specialty"),
     };
   }
-  for (const key of Object.keys(agent.atributes))
-    agent.atributes[key] = Number(form.get(key));
+  for (const key of Object.keys(agent.atributes)) {
+    const value = form.get(key);
+    if (value === "" && key.startsWith("current-") && Object.hasOwn(derivedResources, key.slice(8)))
+      delete agent.atributes[key];
+    else agent.atributes[key] = Number(value);
+  }
   try {
     const { _id } = await api("agents", "POST", agent);
     return redirect("/ficha/agents/" + _id);
@@ -117,6 +121,28 @@ function ClassSetup({ preset, skillKeys }) {
   </>;
 }
 
+function InitialResources() {
+  const [limits, setLimits] = useState({ defense: template.atributes.defense, sanity: template.atributes.sanity });
+  return <fieldset>
+    <legend>Recursos iniciais</legend>
+    {Object.entries(template.atributes).map(([key, value]) => {
+      const label = key === "level" ? "Nível" : attributeLabels[key] || key;
+      const resource = key.replace(/^current-/, "");
+      const rule = derivedResources[resource];
+      const isBase = Object.hasOwn(limits, key);
+      const calculated = rule && calculatedMaximum(resource, limits[rule[0]]);
+      return <label key={key}>{label}
+        {rule && key === resource ? <input type="number" step="any" name={key} value={calculated} readOnly />
+          : rule ? <input type="number" step="any" name={key} placeholder={calculated} />
+            : isBase ? <input type="number" step="any" name={key} required value={limits[key]}
+              onChange={(event) => setLimits({ ...limits, [key]: event.target.value })} />
+              : <input type="number" required name={key} defaultValue={value} />}
+      </label>;
+    })}
+    <p className="agent-resource-hint">Armadura máxima = 1,75 × Defesa máxima. Determinação máxima = 2 × Sanidade máxima. Deixe os atuais desses dois recursos em branco para começar com o máximo.</p>
+  </fieldset>;
+}
+
 export default function NewAgent() {
   const { classes, skillKeys } = useLoaderData();
   const [classId, setClassId] = useState("");
@@ -144,15 +170,7 @@ export default function NewAgent() {
         </label>
         {classId === "custom" && <label>Nome da classe<input name="custom-class" required maxLength={8192} pattern=".*\S.*" /></label>}
         {preset && <ClassSetup key={preset.id} preset={preset} skillKeys={skillKeys} />}
-        <fieldset>
-          <legend>Recursos iniciais</legend>
-          {Object.entries(template.atributes).map(([key, value]) => (
-            <label key={key}>
-              {key === "level" ? "Nível" : attributeLabels[key] || key}
-              <input type="number" required name={key} defaultValue={value} />
-            </label>
-          ))}
-        </fieldset>
+        <InitialResources />
         {error && <p role="alert">{error}</p>}
         <button disabled={busy}>Registrar agente</button>
       </Form>
