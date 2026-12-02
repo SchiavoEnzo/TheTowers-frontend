@@ -151,6 +151,17 @@ dd {
 }
 .ritual-form { max-width: 48rem; }
 .object-form { max-width: 48rem; }
+.new-agent-form { max-width: 42rem; }
+.new-agent-form fieldset { min-width: 0; }
+.new-agent-form .agent-class-groups, .new-agent-form .agent-skill-choices,
+.new-agent-form .agent-base-abilities { grid-template-columns: minmax(0, 1fr); }
+.agent-skill-choices > p { margin: 0; }
+.agent-skill-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .45rem .75rem; }
+.agent-skill-list label { display: flex; align-items: start; overflow-wrap: anywhere; }
+.agent-skill-list input { flex: none; }
+.agent-base-abilities ul { padding-left: 1.25rem; margin: 0; }
+.agent-base-abilities li + li { margin-top: .6rem; }
+.agent-base-abilities p { margin: .2rem 0 0; }
 .catalog-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0; }
 .money-type-form textarea { width: 100%; padding: .7rem; color: inherit; background: var(--surface-input); border: 1px solid var(--input-border); border-radius: .25rem; font: inherit; resize: vertical; }
 .character-money { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem; }

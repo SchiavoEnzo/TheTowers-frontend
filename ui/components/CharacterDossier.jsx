@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
-import { attributes, naturals, resources, skills, tabs, readDossier, withDossier, rollDice } from './character.js';
+import { attributes, naturals, resources, skills, skillLabels, tabs, readDossier, withDossier, rollDice } from './character.js';
 import RitualFields, { RitualValues } from './RitualFields';
 import { ritualFromForm } from './ritual.js';
 import ObjectFields, { ObjectValues } from './ObjectFields';
@@ -219,7 +219,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           <table><thead><tr><th scope="col">Perícia</th><th scope="col">Bônus</th><th scope="col">Treino</th><th scope="col">Outros</th></tr></thead>
             <tbody>{skills.map(([key, label]) => {
               const { training, other } = sheet.skills[key];
-              return <tr key={key} className={training >= 15 ? 'skill-expert' : training >= 10 ? 'skill-trained' : ''}>
+              return <tr key={key} className={training >= 15 ? 'skill-expert' : training >= 5 ? 'skill-trained' : ''}>
                 <th scope="row"><button type="button" onClick={() => roll(label, '1d20', Number(training) + Number(other))} aria-label={`Rolar ${label}: 1d20 com bônus ${Number(training) + Number(other)}`}><span aria-hidden="true">◇</span> {label}</button></th>
                 <td>{Number(training) + Number(other)}</td>{['training', 'other'].map((part) => <td key={part}>{editing
                   ? <Field label={`${label} · ${part === 'training' ? 'Treino' : 'Outros'}`} type="number" required value={sheet.skills[key][part]} disabled={busy}
@@ -249,10 +249,19 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           <p className="dossier-hint">Rolagens locais, sem registro na campanha. Use a mesa para registrar testes.</p>
           <div role="tabpanel" id="dossier-tab-panel" aria-labelledby={'tab-' + tab}>
             {tab === 'description' ? <div className="dossier-description">
-              {Object.entries({ age: 'Idade', formation: 'Formação', wishes: 'Desejos', personality: 'Personalidade', history: 'História' }).map(([key, label]) => <div key={key}><h3>{label}</h3>{editing && !['age', 'formation'].includes(key)
-                ? <textarea aria-label={label} form="dossier-customization" disabled={busy} maxLength={8192} rows={5} value={identity[key] || ''}
-                  onChange={(event) => changeData('caractheristics', key, event.target.value)} />
-                : <p>{identity[key] || 'Ainda não informado.'}</p>}</div>)}
+              <div>
+                {Object.entries({ age: 'Idade', formation: 'Formação', wishes: 'Desejos', personality: 'Personalidade', history: 'História' }).map(([key, label]) => <div key={key}><h3>{label}</h3>{editing && !['age', 'formation'].includes(key)
+                  ? <textarea aria-label={label} form="dossier-customization" disabled={busy} maxLength={8192} rows={5} value={identity[key] || ''}
+                    onChange={(event) => changeData('caractheristics', key, event.target.value)} />
+                  : <p>{identity[key] || 'Ainda não informado.'}</p>}</div>)}
+              </div>
+              <aside className="dossier-future-notes" aria-labelledby="dossier-future-notes-title">
+                <h3 id="dossier-future-notes-title">Adições futuras</h3>
+                {editing ? <textarea aria-labelledby="dossier-future-notes-title" form="dossier-customization"
+                  disabled={busy} maxLength={8192} rows={5} value={sheet.futureNotes}
+                  onChange={(event) => changeSheet('futureNotes', event.target.value)} />
+                  : <p>{sheet.futureNotes || 'Nenhuma anotação.'}</p>}
+              </aside>
             </div> : <>
               <div className="dossier-section-heading"><h2>{tabs.find(([key]) => key === tab)[1]}</h2>{canEdit && !adding && <button type="button" disabled={busy || moneyFormOpen} onClick={() => { setEntryIndex(null); setAdding(true); }}>
                 + {{ attacks: 'Novo ataque', abilities: 'Nova habilidade', rituals: 'Novo ritual', inventory: 'Novo objeto' }[tab]}</button>}</div>
@@ -264,7 +273,11 @@ export default function CharacterDossier({ record, kind, canEdit }) {
               <div className="dossier-entries">{sheet[tab].map((entry, index) => <div className="dossier-entry" key={index}><h3>{entry.name}</h3>
                 {tab === 'attacks' && <p className="attack-values">Bônus {entry.bonus >= 0 ? '+' : ''}{entry.bonus} · Dano {entry.damage || 'Não informado'}</p>}
                 {tab === 'rituals' && <RitualValues entry={entry} />}
-                {tab === 'inventory' ? <ObjectValues data={entry} /> : <p>{entry.description}</p>}<div className="dossier-actions">{tab === 'attacks' && <><button type="button" onClick={() => roll(entry.name, '1d20', entry.bonus)}>Rolar ataque</button>
+                {tab === 'inventory' ? <ObjectValues data={entry} /> : <p>{entry.description}</p>}
+                {tab === 'abilities' && Array.isArray(entry.specialties) && <p>
+                  <strong>Especialidades </strong>{entry.specialties.map((key) => skillLabels[key]).filter((label) => typeof label === 'string').join(', ')}
+                </p>}
+                <div className="dossier-actions">{tab === 'attacks' && <><button type="button" onClick={() => roll(entry.name, '1d20', entry.bonus)}>Rolar ataque</button>
                   {entry.damage && <button type="button" className="secondary" onClick={() => roll('Dano · ' + entry.name, entry.damage)}>Rolar dano</button>}</>}
                   {canEdit && ['rituals', 'inventory'].includes(tab) && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
                     setEntryIndex(index); setAdding(true);

@@ -34,6 +34,8 @@ export const skills = [
   ['technology', 'Tecnologia'], ['force', 'Vontade'],
 ];
 
+export const skillLabels = Object.fromEntries(skills);
+
 export const tabs = [
   ['attacks', 'Combate'], ['abilities', 'Habilidades'], ['rituals', 'Rituais'],
   ['inventory', 'Inventário'], ['description', 'Descrição'],
@@ -66,6 +68,7 @@ export function readDossier(data) {
     nex: number(saved.nex), perTurn: number(saved.perTurn),
     movement: string(saved.movement), protection: string(saved.protection),
     resistances: string(saved.resistances), proficiencies: string(saved.proficiencies),
+    futureNotes: string(saved.futureNotes),
     resources: readResources(data), skills: { ...object(saved.skills) },
   };
   for (const key of ['maxLife', 'life', 'maxDetermination', 'determination']) delete sheet[key];
