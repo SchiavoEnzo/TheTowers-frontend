@@ -24,6 +24,17 @@ export function calculatedMaximum(key, baseValue) {
   return baseValue === '' ? '' : Number(baseValue) * derivedResources[key][1];
 }
 
+export function armorDamageReduction(armor) {
+  if (!Number.isFinite(armor) || armor <= 0) return 0;
+  return 100 * (1 - 1 / (1 + Math.log1p(armor)));
+}
+
+const reductionFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+
+export function armorReductionLabel(armor) {
+  return `(redução de dano: ${reductionFormat.format(armorDamageReduction(armor))}%)`;
+}
+
 export const skills = [
   ['acrobacy', 'Acrobacia'], ['training', 'Adestramento'],
   ['art', 'Artes'], ['atlethics', 'Atletismo'],
@@ -72,13 +83,12 @@ export function readDossier(data) {
   const saved = object(data.habilities?.extras?.dossier);
   const sheet = {
     ...saved,
-    nex: number(saved.nex), perTurn: number(saved.perTurn),
+    nex: Math.max(0, Math.min(100, Math.ceil(number(saved.nex) / 5) * 5)), perTurn: number(saved.perTurn),
     movement: string(saved.movement), protection: string(saved.protection),
     resistances: string(saved.resistances), proficiencies: string(saved.proficiencies),
-    futureNotes: string(saved.futureNotes),
     resources: readResources(data), skills: { ...object(saved.skills) },
   };
-  for (const key of ['maxLife', 'life', 'maxDetermination', 'determination']) delete sheet[key];
+  for (const key of ['maxLife', 'life', 'maxDetermination', 'determination', 'futureNotes']) delete sheet[key];
   for (const [key] of skills) {
     const savedSkill = object(object(saved.skills)[key]);
     const total = number(data.habilities.lasts[key]);

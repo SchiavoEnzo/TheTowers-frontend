@@ -4,6 +4,8 @@ Interface do Arquivo de Campo, separada do backend `TheTowers`. Usa Next.js e Re
 
 ## Comunicação com a API
 
+Na ficha, nível é inteiro positivo e NEX varia de 0% a 100% em passos de 5%. A personalização mostra os ajustes que serão aplicados ao salvar: +2 PV e +1 Defesa por nível; +4 PV e +3 Sanidade por 5% de NEX, com reversão ao diminuir. Os valores dos campos de recursos são a base anterior à aplicação desses ajustes. A aba Habilidades permite escolher a trilha e os poderes liberados, incluindo Versatilidade. Habilidades fixas entram e saem automaticamente ao salvar; habilidades manuais e de origem permanecem. A classe personalizada não recebe habilidades automáticas. O backend precisa disponibilizar `GET /api/agent-progression`.
+
 A área **Modelos públicos**, também acessível pelo seletor de catálogo do Homebrew, permite buscar modelos por categoria, classe, trilha e nome. O catálogo inicial contém 104 habilidades das páginas impressas 23–34 do PDF de Ordem Paranormal, com custos, pré-requisitos e referência à página. Use **Copiar para meu Homebrew** para criar uma versão pessoal editável. As habilidades têm telas de criação, edição e exclusão; modelos públicos também podem representar rituais, itens, objetos, tipos de dinheiro e ameaças.
 
 Em um registro próprio, **Publicar como modelo** cria uma cópia disponível para todos os usuários autenticados. A publicação é independente das alterações posteriores no registro pessoal. O frontend requer as rotas `/api/public`, `/api/public/:id` e `/api/public/:id/copy` do backend.

@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { attributes, naturals, resources, readDossier, withDossier, rollDice } from '../ui/components/character.js';
+import { attributes, naturals, resources, readDossier, withDossier, rollDice, armorDamageReduction, armorReductionLabel } from '../ui/components/character.js';
 
 const agent = JSON.parse(readFileSync(new URL('../examples/agent.json', import.meta.url)));
+
+test('redução de dano usa a curva logarítmica da armadura e exibe porcentagem em português', () => {
+  assert.equal(armorDamageReduction(0), 0);
+  assert.equal(armorDamageReduction(Math.expm1(1)), 50);
+  assert.equal(armorDamageReduction(Math.expm1(3)), 75);
+  assert.equal(armorReductionLabel(10), '(redução de dano: 70,57%)');
+  for (const armor of [-1, -5, '', NaN, Infinity]) assert.equal(armorDamageReduction(armor), 0);
+});
 
 test('circle covers all five main and three natural model fields without replacing willpower', () => {
   assert.deepEqual(new Set(attributes.map(([key]) => key)), new Set(Object.keys(agent.habilities.main)));

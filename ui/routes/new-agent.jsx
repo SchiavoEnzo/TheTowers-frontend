@@ -9,10 +9,10 @@ import {
 } from "react-router";
 import template from "../../examples/agent.json";
 import { api } from "../api";
-import { resources, derivedResources, calculatedMaximum, skillLabels, skills } from "../components/character.js";
+import { resources, derivedResources, calculatedMaximum, armorReductionLabel, skillLabels, skills } from "../components/character.js";
 import AgentOrigin from "../components/AgentOrigin.jsx";
-import { withAgentSelections } from "../components/agent-creation.js";
-const attributeLabels = Object.fromEntries(resources.flatMap(([key, label]) => [[key, label + " · Máximo"], ["current-" + key, label + " · Atual"]]));
+import { withAgentSelections, withInitialResources } from "../components/agent-creation.js";
+const attributeLabels = Object.fromEntries(resources.map(([key, label]) => [key, label + " · Máximo"]));
 const fields = {
   name: "Nome do agente",
   "player-name": "Nome do jogador",
@@ -31,12 +31,7 @@ export async function action({ request }) {
   for (const key of Object.keys(fields))
     agent.caractheristics[key] = form.get(key);
   withAgentSelections(agent, form);
-  for (const key of Object.keys(agent.atributes)) {
-    const value = form.get(key);
-    if (value === "" && key.startsWith("current-") && Object.hasOwn(derivedResources, key.slice(8)))
-      delete agent.atributes[key];
-    else agent.atributes[key] = Number(value);
-  }
+  withInitialResources(agent, form);
   try {
     const { _id } = await api("agents", "POST", agent);
     return redirect("/ficha/agents/" + _id);
@@ -126,21 +121,19 @@ function InitialResources() {
   const [limits, setLimits] = useState({ defense: template.atributes.defense, sanity: template.atributes.sanity });
   return <fieldset>
     <legend>Recursos iniciais</legend>
-    {Object.entries(template.atributes).map(([key, value]) => {
+    {Object.entries(template.atributes).filter(([key]) => !key.startsWith("current-")).map(([key, value]) => {
       const label = key === "level" ? "Nível" : attributeLabels[key] || key;
-      const resource = key.replace(/^current-/, "");
-      const rule = derivedResources[resource];
+      const rule = derivedResources[key];
       const isBase = Object.hasOwn(limits, key);
-      const calculated = rule && calculatedMaximum(resource, limits[rule[0]]);
-      return <label key={key}>{label}
-        {rule && key === resource ? <input type="number" step="any" name={key} value={calculated} readOnly />
-          : rule ? <input type="number" step="any" name={key} placeholder={calculated} />
+      const calculated = rule && calculatedMaximum(key, limits[rule[0]]);
+      return <label key={key}>{label}{key === "shield" && <> {armorReductionLabel(calculated)}</>}
+        {rule ? <input type="number" step="any" name={key} value={calculated} readOnly />
             : isBase ? <input type="number" step="any" name={key} required value={limits[key]}
               onChange={(event) => setLimits({ ...limits, [key]: event.target.value })} />
-              : <input type="number" required name={key} defaultValue={value} />}
+              : <input type="number" required name={key} min={key === "level" ? 1 : undefined} defaultValue={value} />}
       </label>;
     })}
-    <p className="agent-resource-hint">Armadura máxima = 1,75 × Defesa máxima. Determinação máxima = 2 × Sanidade máxima. Deixe os atuais desses dois recursos em branco para começar com o máximo.</p>
+    <p className="agent-resource-hint">Armadura máxima = 1,75 × Defesa máxima. Determinação máxima = 2 × Sanidade máxima. Os recursos atuais começam iguais aos máximos, exceto a munição atual, que começa em 0.</p>
   </fieldset>;
 }
 

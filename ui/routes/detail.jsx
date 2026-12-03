@@ -15,8 +15,10 @@ export async function loader({ params }) {
   const record = await api(params.kind + "/" + encodeURIComponent(params.id));
   if (params.kind === "public") return { ...record, canEdit: false };
   if (["agents", "threats", "objects", "money", "homebrews"].includes(params.kind)) {
-    const profile = await api("profile");
-    return { ...record, canEdit: record.owner === profile._id };
+    const [profile, progressionCatalog] = await Promise.all([
+      api("profile"), params.kind === "agents" ? api("agent-progression") : Promise.resolve(null),
+    ]);
+    return { ...record, canEdit: record.owner === profile._id, progressionCatalog };
   }
   return record;
 }

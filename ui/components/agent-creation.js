@@ -1,8 +1,24 @@
+import { resources, derivedResources, calculatedMaximum } from './character.js';
+
+export function withInitialResources(agent, form) {
+  for (const key of Object.keys(agent.atributes)) {
+    if (!key.startsWith('current-')) agent.atributes[key] = Number(form.get(key));
+  }
+  for (const [key, [base]] of Object.entries(derivedResources)) {
+    agent.atributes[key] = calculatedMaximum(key, agent.atributes[base]);
+  }
+  for (const [key] of resources) {
+    agent.atributes['current-' + key] = key === 'ammo' ? 0 : agent.atributes[key];
+  }
+  return agent;
+}
+
 // Selection payloads are resolved and validated against the catalogs by the API.
 export function withAgentSelections(agent, form) {
   const classId = form.get('class');
   if (classId === 'custom') {
     agent.class = String(form.get('custom-class') ?? '').trim();
+    agent.habilities.extras = { ...agent.habilities.extras, dossier: { ...agent.habilities.extras.dossier, classPreset: null } };
   } else {
     delete agent.class;
     agent.habilities.main.intelect = Number(form.get('intellect'));

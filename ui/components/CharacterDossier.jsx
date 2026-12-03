@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import {
-  attributes, naturals, resources, derivedResources, existenceLimit, calculatedMaximum,
+  attributes, naturals, resources, derivedResources, existenceLimit, calculatedMaximum, armorReductionLabel,
   skills, skillLabels, tabs, readDossier, withDossier, rollDice,
 } from './character.js';
 import RitualFields, { RitualValues } from './RitualFields';
@@ -12,6 +12,8 @@ import { inventoryEntryFromForm } from './object.js';
 import LinkedObjects from './LinkedObjects';
 import CharacterMoney from './CharacterMoney';
 import { withMoneyBalance } from './money.js';
+import ClassProgression from './ClassProgression.jsx';
+import { progressionChanges, progressionClass, withProgressionClass } from './progression.js';
 
 function Field({ label, value, onChange, type = 'text', min, max, step, required = false, disabled = false, readOnly = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
@@ -20,9 +22,9 @@ function Field({ label, value, onChange, type = 'text', min, max, step, required
     onChange={onChange && ((event) => onChange(type === 'number' ? (event.target.value === '' ? '' : Number(event.target.value)) : event.target.value))} /></label>;
 }
 
-function Resource({ label, value, max, color, onChange, disabled }) {
+function Resource({ label, annotation, value, max, color, onChange, disabled }) {
   return <div className={'dossier-resource ' + color}>
-    <span>{label}</span>
+    <span>{label}{annotation && <> {annotation}</>}</span>
     <div className="resource-controls" style={{ '--fill': `${max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0}%` }}>
       <button type="button" aria-label={`Zerar ${label}`} disabled={disabled || value === 0} onClick={() => onChange(0)}>«</button>
       <button type="button" aria-label={`Diminuir ${label}`} disabled={disabled} onClick={() => onChange(value - 1)}>−</button>
@@ -74,6 +76,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   const sheet = draft?.sheet ?? readDossier(data);
   const identity = data.caractheristics;
   const enforceRules = record.characterRulesExempt !== true;
+  const progression = editing && progressionChanges(data.atributes.level, sheet.nex, savedData.atributes.level, readDossier(savedData).nex);
   async function save(next) {
     setBusy(true); setError(''); setNotice('');
     try {
@@ -171,7 +174,20 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           : [['class', 'Classe'], ['rank', 'Patente']])].map(([key, label]) => {
           const isIdentity = ['player-name', 'origin', 'age', 'formation'].includes(key);
           const value = isIdentity ? identity[key] : data[key];
-          return <div key={key}><dt>{label}</dt><dd>{editing
+          return <div key={key}><dt>{label}</dt><dd>{editing && key === 'class' && record.progressionCatalog
+            ? <>
+              <label className="dossier-field"><span>Classe</span><select form="dossier-customization" disabled={busy}
+                value={progressionClass(data, record.progressionCatalog) ?? 'custom'} onChange={(event) => {
+                  const classId = event.target.value;
+                  setDraft((previous) => withProgressionClass(previous, classId, record.progressionCatalog));
+                }}>
+                {record.progressionCatalog.classes.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                <option value="custom">Classe personalizada</option>
+              </select></label>
+              {!progressionClass(data, record.progressionCatalog) && <Field label="Nome da classe" value={value} required disabled={busy}
+                onChange={(value) => setDraft((previous) => ({ ...previous, data: { ...previous.data, class: value } }))} />}
+            </>
+            : editing
             ? <Field label={label} value={value} type={key === 'vd' ? 'number' : 'text'} min={key === 'vd' ? 0 : undefined}
               required={['player-name', 'age', 'formation'].includes(key)} disabled={busy} onChange={(value) => {
                 if (isIdentity) changeData('caractheristics', key, value);
@@ -205,17 +221,25 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           <p className="sigil-caption"><span>Externas · Principais</span><span>Internas · Naturais</span></p>
           <div className="dossier-metrics">{[['level', 'Nível', data.atributes.level], ['nex', 'NEX', sheet.nex], ['perTurn', 'PD / turno', sheet.perTurn], ['movement', 'Deslocamento', sheet.movement]].map(([key, label, value]) =>
             <div key={key}>{editing ? <Field label={label} value={value} type={key === 'movement' ? 'text' : 'number'} required={key !== 'movement'}
-              min={key === 'nex' ? 0 : undefined} max={key === 'nex' ? 100 : undefined} disabled={busy}
+              min={key === 'nex' ? 0 : key === 'level' ? 1 : undefined} max={key === 'nex' ? 100 : undefined}
+              step={key === 'nex' ? 5 : 1} disabled={busy}
               onChange={(value) => key === 'level' ? changeData('atributes', key, value) : changeSheet(key, value)} />
               : <><strong>{key === 'nex' ? value + '%' : value || (value === 0 ? 0 : '—')}</strong><span>{label}</span></>}</div>)}</div>
+          {editing && <p className="dossier-hint">Por nível: +2 PV e +1 Defesa. Por 5% de NEX: +4 PV e +3 Sanidade. Reduzir esses valores reverte os ganhos; a Armadura acompanha a Defesa.</p>}
+          {progression && Object.values(progression).some((delta) => delta !== 0) && <p className="dossier-hint" role="status">
+            Ao salvar: {Object.entries({ life: 'PV', defense: 'Defesa', sanity: 'Sanidade', armor: 'Armadura' }).map(([key, label]) =>
+              `${progression[key] >= 0 ? '+' : ''}${progression[key].toLocaleString('pt-BR')} ${label}`).join(' · ')}.
+            {kind === 'agents' && ' Confira as escolhas na aba Habilidades.'}
+          </p>}
           <div className="dossier-resource-list" aria-label="Recursos atuais e máximos">
             {resources.map(([key, label, color]) => {
               const { current, maximum } = sheet.resources[key];
-              if (!editing) return <Resource key={key} label={label} value={current} max={maximum} color={color} disabled={!canEdit || busy}
+              const annotation = key === 'shield' ? armorReductionLabel(current) : null;
+              if (!editing) return <Resource key={key} label={label} annotation={annotation} value={current} max={maximum} color={color} disabled={!canEdit || busy}
                 onChange={(value) => saveSheet({ ...sheet, resources: { ...sheet.resources, [key]: { maximum, current: value } } })} />;
               const base = enforceRules ? derivedResources[key]?.[0] : undefined;
               return <div key={key} className={'dossier-resource ' + color}>
-                <span>{label}</span><div className="resource-editor-row">
+                <span>{label}{annotation && <> {annotation}</>}</span><div className="resource-editor-row">
                   <Field label={`${label} · Atual`} type="number" step="any" required value={current} disabled={busy}
                     onChange={(value) => changeResource(key, 'current', value)} />
                   <Field label={`${label} · Máximo`} type="number" step="any" required disabled={busy} readOnly={Boolean(base)}
@@ -273,14 +297,10 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                     onChange={(event) => changeData('caractheristics', key, event.target.value)} />
                   : <p>{identity[key] || 'Ainda não informado.'}</p>}</div>)}
               </div>
-              <aside className="dossier-future-notes" aria-labelledby="dossier-future-notes-title">
-                <h3 id="dossier-future-notes-title">Adições futuras</h3>
-                {editing ? <textarea aria-labelledby="dossier-future-notes-title" form="dossier-customization"
-                  disabled={busy} maxLength={8192} rows={5} value={sheet.futureNotes}
-                  onChange={(event) => changeSheet('futureNotes', event.target.value)} />
-                  : <p>{sheet.futureNotes || 'Nenhuma anotação.'}</p>}
-              </aside>
             </div> : <>
+              {tab === 'abilities' && kind === 'agents' && <ClassProgression data={data} sheet={sheet}
+                catalog={record.progressionCatalog} editing={editing} busy={busy}
+                onChange={(selection) => changeSheet('classProgression', selection)} />}
               <div className="dossier-section-heading"><h2>{tabs.find(([key]) => key === tab)[1]}</h2>{canEdit && !adding && <button type="button" disabled={busy || moneyFormOpen} onClick={() => { setEntryIndex(null); setAdding(true); }}>
                 + {{ attacks: 'Novo ataque', abilities: 'Nova habilidade', rituals: 'Novo ritual', inventory: 'Novo objeto' }[tab]}</button>}</div>
               {adding && <EntryForm key={tab + ':' + entryIndex} tab={tab} busy={busy} editing={editing}
@@ -300,7 +320,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                   {canEdit && ['rituals', 'inventory'].includes(tab) && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
                     setEntryIndex(index); setAdding(true);
                   }}>{tab === 'rituals' ? 'Editar ritual' : 'Editar objeto'}</button>}
-                  {canEdit && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
+                  {canEdit && !(tab === 'abilities' && entry.progression) && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
                     if (window.confirm(`Remover “${entry.name}” do dossiê?`)) saveSheet({ ...sheet, [tab]: sheet[tab].filter((_, position) => position !== index) });
                   }}>{tab === 'inventory' ? 'Excluir objeto' : 'Remover'}</button>}</div></div>)}</div>
               {tab === 'inventory' && <LinkedObjects ids={data.habilities['atained-objects'] || []} canEdit={canEdit} busy={busy || adding || moneyFormOpen} onChange={changeLinkedObjects} />}
