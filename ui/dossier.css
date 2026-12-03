@@ -107,6 +107,11 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .class-progression label { display: grid; gap: .4rem; margin: .75rem 0; }
 .class-progression select, .class-progression input { width: 100%; min-width: 0; }
 .class-progression fieldset { min-width: 0; margin: 1rem 0; }
+.promone-progression { margin: 1.5rem 0; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .85rem; }
+.promone-progression label { display: grid; gap: .4rem; margin: .75rem 0; }
+.promone-progression select { width: 100%; min-width: 0; }
+.promone-values { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.promone-values dd { margin: .4rem 0; font-size: 1.3rem; }
 @container dossier-content (max-width: 340px) {
   .dossier-description { grid-template-columns: minmax(0, 1fr); }
 }

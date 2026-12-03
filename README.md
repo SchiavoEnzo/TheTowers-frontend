@@ -4,6 +4,10 @@ Interface do Arquivo de Campo, separada do backend `TheTowers`. Usa Next.js e Re
 
 ## Comunicação com a API
 
+Em **Recursos iniciais**, **Facilidade com super habilidade** permite escolher Inteligência (favorece Campo de promone) ou Sabedoria (favorece Capacidade de promones). Ambos os valores de promone começam em zero. A ficha mostra os totais, a prévia da progressão das naturais e as apostas disponíveis por marco de NEX. As escolhas são resolvidas ao salvar a personalização, com 60% de sucesso na opção favorecida e 25% na outra; cada resultado fica registrado no histórico e é reaproveitado se o NEX baixar e voltar a subir.
+
+Cada avanço de 5% de NEX concede +1 em ambas as naturais. Inteligência aumenta Intelecto a cada 5 pontos e Vontade a cada 15; Sabedoria aumenta Vontade a cada 5 e Intelecto a cada 15. As fichas antigas iniciam essa progressão no NEX já salvo. Não apostar mantém o ganho das naturais, mas não concede pontos de promone.
+
 Na ficha, nível é inteiro positivo e NEX varia de 0% a 100% em passos de 5%. A personalização mostra os ajustes que serão aplicados ao salvar: +2 PV e +1 Defesa por nível; +4 PV e +3 Sanidade por 5% de NEX, com reversão ao diminuir. Os valores dos campos de recursos são a base anterior à aplicação desses ajustes. A aba Habilidades permite escolher a trilha e os poderes liberados, incluindo Versatilidade. Habilidades fixas entram e saem automaticamente ao salvar; habilidades manuais e de origem permanecem. A classe personalizada não recebe habilidades automáticas. O backend precisa disponibilizar `GET /api/agent-progression`.
 
 A área **Modelos públicos**, também acessível pelo seletor de catálogo do Homebrew, permite buscar modelos por categoria, classe, trilha e nome. O catálogo inicial contém 104 habilidades das páginas impressas 23–34 do PDF de Ordem Paranormal, com custos, pré-requisitos e referência à página. Use **Copiar para meu Homebrew** para criar uma versão pessoal editável. As habilidades têm telas de criação, edição e exclusão; modelos públicos também podem representar rituais, itens, objetos, tipos de dinheiro e ameaças.

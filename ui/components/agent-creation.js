@@ -10,6 +10,10 @@ export function withInitialResources(agent, form) {
   for (const [key] of resources) {
     agent.atributes['current-' + key] = key === 'ammo' ? 0 : agent.atributes[key];
   }
+  agent.atributes['promone-field'] = 0;
+  agent.atributes['promone-capacity'] = 0;
+  const affinity = form.get('super-ability-affinity');
+  if (affinity) agent.habilities['super-ability-affinity'] = affinity;
   return agent;
 }
 

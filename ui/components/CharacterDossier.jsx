@@ -14,6 +14,7 @@ import CharacterMoney from './CharacterMoney';
 import { withMoneyBalance } from './money.js';
 import ClassProgression from './ClassProgression.jsx';
 import { progressionChanges, progressionClass, withProgressionClass } from './progression.js';
+import PromoneProgression from './PromoneProgression.jsx';
 
 function Field({ label, value, onChange, type = 'text', min, max, step, required = false, disabled = false, readOnly = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
@@ -68,6 +69,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   const [adding, setAdding] = useState(false);
   const [entryIndex, setEntryIndex] = useState(null);
   const [moneyFormOpen, setMoneyFormOpen] = useState(false);
+  const [promoneBets, setPromoneBets] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -81,7 +83,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     setBusy(true); setError(''); setNotice('');
     try {
       const saved = await api(`${kind}/${encodeURIComponent(record._id)}`, 'PUT', next);
-      setData(saved.data); setDraft(null); setAdding(false); setMoneyFormOpen(false); setNotice('Dossiê salvo.');
+      setData(saved.data); setDraft(null); setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setNotice('Dossiê salvo.');
     } catch (failure) {
       setError(failure instanceof Response ? 'Sua sessão expirou. Entre novamente para salvar.' : failure.message);
     } finally { setBusy(false); }
@@ -128,12 +130,13 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     } finally { setBusy(false); }
   }
   function cancelEditing() {
-    setDraft(null); setAdding(false); setMoneyFormOpen(false); setError(''); setNotice('');
+    setDraft(null); setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setError(''); setNotice('');
   }
   function submitCustomization(event) {
     event.preventDefault();
     if (!editing || busy || adding || moneyFormOpen) return;
     const next = withDossier(data, sheet);
+    if (promoneBets.length) next.promoneBets = promoneBets.filter((bet) => bet.nex <= sheet.nex);
     for (const key of ['origin', 'personality', 'history', 'wishes']) {
       if (!next.caractheristics[key]?.trim()) delete next.caractheristics[key];
     }
@@ -160,7 +163,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           <button type="button" disabled={busy} aria-pressed={editing} onClick={() => {
             if (editing) { cancelEditing(); return; }
             setDraft({ data: structuredClone(savedData), sheet: readDossier(savedData) });
-            setAdding(false); setMoneyFormOpen(false); setNotice(''); setError('');
+            setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setNotice(''); setError('');
           }}>Personalização</button>
           {editing && <><button type="submit" form="dossier-customization" className="dossier-save" disabled={busy || adding || moneyFormOpen}>{busy ? 'Salvando…' : 'Salvar'}</button>
             <button type="button" className="secondary" disabled={busy} onClick={cancelEditing}>Cancelar</button></>}
@@ -208,6 +211,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
               entries.map(([key, label, abbr], index) => editing
                 ? <div className={`sigil-node sigil-${group}-${index}`} key={key}>
                   <Field label={label} type="number" required value={data.habilities[group][key]} disabled={busy}
+                    min={['inteligence', 'wisdom'].includes(key) ? 0 : undefined} step={1}
                     max={enforceRules && key === 'existance' ? existenceLimit : undefined}
                     onChange={(value) => setDraft((previous) => ({ ...previous, data: { ...previous.data,
                       habilities: { ...previous.data.habilities, [group]: { ...previous.data.habilities[group], [key]: value } } } }))} />
@@ -250,6 +254,11 @@ export default function CharacterDossier({ record, kind, canEdit }) {
             })}
             {editing && enforceRules && <p className="dossier-hint">Os máximos da Armadura e da Determinação são calculados pela Defesa e pela Sanidade.</p>}
           </div>
+          <PromoneProgression data={data} previous={savedData} nex={sheet.nex} editing={editing} busy={busy}
+            bets={promoneBets} onBetsChange={setPromoneBets} onAffinityChange={(affinity) => {
+              setDraft((previous) => ({ ...previous, data: { ...previous.data,
+                habilities: { ...previous.data.habilities, 'super-ability-affinity': affinity || undefined } } }));
+            }} />
           <div className="dossier-defenses">{[['pary', 'Bloqueio'], ['dodge', 'Esquiva']].map(([key, label]) =>
             <div key={key}>{editing ? <Field label={label} type="number" value={data.atributes[key]} disabled={busy} onChange={(value) => changeData('atributes', key, value)} />
               : <><strong>{data.atributes[key] ?? '—'}</strong><span>{label}</span></>}</div>)}</div>

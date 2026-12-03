@@ -121,6 +121,13 @@ function InitialResources() {
   const [limits, setLimits] = useState({ defense: template.atributes.defense, sanity: template.atributes.sanity });
   return <fieldset>
     <legend>Recursos iniciais</legend>
+    <label>Facilidade com super habilidade
+      <select name="super-ability-affinity" required defaultValue="">
+        <option value="">Escolha a facilidade</option>
+        <option value="inteligence">Inteligência · Campo de promone favorecido (60%)</option>
+        <option value="wisdom">Sabedoria · Capacidade de promones favorecida (60%)</option>
+      </select>
+    </label>
     {Object.entries(template.atributes).filter(([key]) => !key.startsWith("current-")).map(([key, value]) => {
       const label = key === "level" ? "Nível" : attributeLabels[key] || key;
       const rule = derivedResources[key];
@@ -133,6 +140,9 @@ function InitialResources() {
               : <input type="number" required name={key} min={key === "level" ? 1 : undefined} defaultValue={value} />}
       </label>;
     })}
+    <label>Campo de promone<input type="number" value={0} readOnly /></label>
+    <label>Capacidade de promones<input type="number" value={0} readOnly /></label>
+    <p className="agent-resource-hint">A facilidade escolhida é permanente. Cada avanço de 5% de NEX concede +1 em Inteligência e +1 em Sabedoria, além de uma aposta opcional para os promones.</p>
     <p className="agent-resource-hint">Armadura máxima = 1,75 × Defesa máxima. Determinação máxima = 2 × Sanidade máxima. Os recursos atuais começam iguais aos máximos, exceto a munição atual, que começa em 0.</p>
   </fieldset>;
 }
