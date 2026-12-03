@@ -27,6 +27,7 @@ export const catalogs = {
   threats: "Ameaças",
   campaigns: "Campanhas",
   homebrews: "Homebrew",
+  public: "Modelos públicos",
   objects: "Objetos do inventário",
   money: "Tipos de dinheiro",
 };

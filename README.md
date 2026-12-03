@@ -4,6 +4,12 @@ Interface do Arquivo de Campo, separada do backend `TheTowers`. Usa Next.js e Re
 
 ## Comunicação com a API
 
+A área **Modelos públicos**, também acessível pelo seletor de catálogo do Homebrew, permite buscar modelos por categoria, classe, trilha e nome. O catálogo inicial contém 104 habilidades das páginas impressas 23–34 do PDF de Ordem Paranormal, com custos, pré-requisitos e referência à página. Use **Copiar para meu Homebrew** para criar uma versão pessoal editável. As habilidades têm telas de criação, edição e exclusão; modelos públicos também podem representar rituais, itens, objetos, tipos de dinheiro e ameaças.
+
+Em um registro próprio, **Publicar como modelo** cria uma cópia disponível para todos os usuários autenticados. A publicação é independente das alterações posteriores no registro pessoal. O frontend requer as rotas `/api/public`, `/api/public/:id` e `/api/public/:id/copy` do backend.
+
+O cadastro de agentes oferece as 26 origens do PDF de Ordem Paranormal e uma opção personalizada. A seleção cadastra automaticamente as duas perícias treinadas (+5) e o poder de origem na ficha. Amnésico pede duas perícias definidas pelo mestre; Engenheiro, Operário e Cultista Arrependido pedem as escolhas do poder. Perícias repetidas com a classe permitem escolher substitutas, e Perito também aceita especialidades treinadas pela origem. Bônus em recursos, dano e efeitos condicionais permanecem descritos nas habilidades para aplicação manual. O backend deve disponibilizar `GET /api/agent-origins` junto de `GET /api/agent-classes`.
+
 Configure `BACKEND_URL` com a origem do backend, por exemplo `http://localhost:3000` ou `https://api.example.com`, sem `/api`. O padrão local é a porta 3000. O servidor Next.js encaminha `/api/:path*` para o backend antes da rota de telas. O cliente mantém URLs relativas e envia o token Bearer, sem precisar de CORS no navegador.
 
 Não configure MongoDB nem copie segredos do backend para este repositório. O frontend depende apenas da API HTTP; não importa arquivos do outro repositório.

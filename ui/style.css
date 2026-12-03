@@ -150,6 +150,12 @@ dd {
   outline-offset: 3px;
 }
 .ritual-form { max-width: 48rem; }
+.ability-form { max-width: 48rem; }
+.ability-form textarea { width: 100%; padding: .7rem; color: inherit; background: var(--surface-input); border: 1px solid var(--input-border); border-radius: .25rem; font: inherit; resize: vertical; }
+.ability-description, .ability-values dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ability-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.ability-values > div { min-width: 0; }
+.template-actions { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .object-form { max-width: 48rem; }
 .new-agent-form { max-width: 42rem; }
 .new-agent-form fieldset { min-width: 0; }

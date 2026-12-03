@@ -11,6 +11,7 @@ import * as detail from "./routes/detail";
 import * as ritual from "./routes/ritual-form";
 import * as object from "./routes/object-form";
 import * as money from "./routes/money-form";
+import * as ability from "./routes/ability-form";
 
 function Layout() {
   return <div lang="pt-BR"><header><Link to="/central"><img src="/towers-icon.svg" width="32" height="32" alt="" />THE TOWERS</Link><span>ARQUIVO DE CAMPO</span></header><main><Outlet /></main></div>;
@@ -37,6 +38,7 @@ const router = createBrowserRouter([{
     screen("/rituais/novo", ritual), screen("/rituais/:id/editar", ritual),
     screen("/objetos/novo", object), screen("/objetos/:id/editar", object),
     screen("/dinheiro/novo", money), screen("/dinheiro/:id/editar", money),
+    screen("/habilidades/novo", ability), screen("/habilidades/:id/editar", ability),
   ],
 }]);
 

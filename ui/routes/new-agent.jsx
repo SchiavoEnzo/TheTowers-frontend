@@ -10,6 +10,8 @@ import {
 import template from "../../examples/agent.json";
 import { api } from "../api";
 import { resources, derivedResources, calculatedMaximum, skillLabels, skills } from "../components/character.js";
+import AgentOrigin from "../components/AgentOrigin.jsx";
+import { withAgentSelections } from "../components/agent-creation.js";
 const attributeLabels = Object.fromEntries(resources.flatMap(([key, label]) => [[key, label + " · Máximo"], ["current-" + key, label + " · Atual"]]));
 const fields = {
   name: "Nome do agente",
@@ -18,8 +20,9 @@ const fields = {
   formation: "Formação",
 };
 
-export function loader() {
-  return api("agent-classes");
+export async function loader() {
+  const [classes, origins] = await Promise.all([api("agent-classes"), api("agent-origins")]);
+  return { ...classes, origins: origins.origins };
 }
 
 export async function action({ request }) {
@@ -27,19 +30,7 @@ export async function action({ request }) {
     agent = structuredClone(template);
   for (const key of Object.keys(fields))
     agent.caractheristics[key] = form.get(key);
-  const classId = form.get("class");
-  if (classId === "custom") {
-    agent.class = String(form.get("custom-class") ?? "").trim();
-  } else {
-    delete agent.class;
-    agent.habilities.main.intelect = Number(form.get("intellect"));
-    agent.classSelection = {
-      id: classId,
-      groupSkills: form.getAll("class-skill"),
-      additionalSkills: form.getAll("additional-skill"),
-      specialties: form.getAll("specialty"),
-    };
-  }
+  withAgentSelections(agent, form);
   for (const key of Object.keys(agent.atributes)) {
     const value = form.get(key);
     if (value === "" && key.startsWith("current-") && Object.hasOwn(derivedResources, key.slice(8)))
@@ -73,15 +64,22 @@ function SkillChoices({ legend, name, options, selected, limit, onChange }) {
   </fieldset>;
 }
 
-function ClassSetup({ preset, skillKeys }) {
+function ClassSetup({ preset, skillKeys, originSkills }) {
   const [intellect, setIntellect] = useState(template.habilities.main.intelect);
   const [groupSkills, setGroupSkills] = useState(preset.skillGroups.map((group) => group.length === 1 ? group[0] : ""));
   const [additional, setAdditional] = useState([]);
+  const [replacements, setReplacements] = useState([]);
   const [specialties, setSpecialties] = useState([]);
-  const options = skills.filter(([key]) => skillKeys.includes(key) && !groupSkills.includes(key));
+  const baseSkills = [...originSkills, ...groupSkills];
+  const replacementCount = groupSkills.filter((key) => originSkills.includes(key)).length;
+  const eligibleReplacements = replacements.filter((key) => !baseSkills.includes(key)).slice(0, replacementCount);
+  const additionalLimit = preset.skillChoices + Number(intellect);
+  const eligibleAdditional = additional.filter((key) => !baseSkills.includes(key) && !eligibleReplacements.includes(key)).slice(0, additionalLimit);
+  const options = skills.filter(([key]) => skillKeys.includes(key) && !baseSkills.includes(key));
   const { specialty } = preset;
   const specialtyOptions = specialty && skills.filter(([key]) =>
-    [...groupSkills, ...additional].includes(key) && !specialty.excludedSkills.includes(key));
+    [...baseSkills, ...eligibleAdditional, ...eligibleReplacements].includes(key) && !specialty.excludedSkills.includes(key));
+  const eligibleSpecialties = specialties.filter((key) => specialtyOptions?.some(([option]) => option === key));
 
   return <>
     <label>Intelecto
@@ -106,14 +104,17 @@ function ClassSetup({ preset, skillKeys }) {
           </label>;
       })}
     </fieldset>}
+    {replacementCount > 0 && <SkillChoices legend="Substituir perícias de classe já treinadas pela origem" name="replacement-skill"
+      options={options.filter(([key]) => !eligibleAdditional.includes(key))} selected={eligibleReplacements}
+      limit={replacementCount} onChange={setReplacements} />}
     <SkillChoices legend="Perícias adicionais (+5 de treino)" name="additional-skill"
-      options={options} selected={additional} limit={preset.skillChoices + Number(intellect)}
+      options={options.filter(([key]) => !eligibleReplacements.includes(key))} selected={eligibleAdditional} limit={additionalLimit}
       onChange={(selected) => {
         setAdditional(selected);
-        setSpecialties(specialties.filter((key) => selected.includes(key) || groupSkills.includes(key)));
+        setSpecialties(specialties.filter((key) => selected.includes(key) || baseSkills.includes(key) || eligibleReplacements.includes(key)));
       }} />
     {specialty && <SkillChoices legend="Especialidades de Perito" name="specialty"
-      options={specialtyOptions} selected={specialties} limit={specialty.count} onChange={setSpecialties} />}
+      options={specialtyOptions} selected={eligibleSpecialties} limit={specialty.count} onChange={setSpecialties} />}
     <fieldset className="agent-base-abilities">
       <legend>Habilidades de classe · NEX 5%</legend>
       <ul>{preset.abilities.map(({ name, description }) => <li key={name}><strong>{name}</strong><p>{description}</p></li>)}</ul>
@@ -144,8 +145,12 @@ function InitialResources() {
 }
 
 export default function NewAgent() {
-  const { classes, skillKeys } = useLoaderData();
+  const { classes, skillKeys, origins } = useLoaderData();
   const [classId, setClassId] = useState("");
+  const [originId, setOriginId] = useState("");
+  const [originChoices, setOriginChoices] = useState([]);
+  const originPreset = origins.find(({ id }) => id === originId);
+  const originSkills = originPreset ? [...originPreset.skills, ...originChoices] : [];
   const preset = classes.find(({ id }) => id === classId);
   const error = useActionData(),
     busy = useNavigation().state !== "idle";
@@ -160,6 +165,11 @@ export default function NewAgent() {
             <input name={key} required />
           </label>
         ))}
+        <AgentOrigin key={originId} origins={origins} originId={originId} skillKeys={skillKeys}
+          selectedSkills={originChoices} onSkillsChange={setOriginChoices} onOriginChange={(id) => {
+            setOriginId(id);
+            setOriginChoices([]);
+          }} />
         <label>
           Classe
           <select name="class" required value={classId} onChange={(event) => setClassId(event.target.value)}>
@@ -169,7 +179,7 @@ export default function NewAgent() {
           </select>
         </label>
         {classId === "custom" && <label>Nome da classe<input name="custom-class" required maxLength={8192} pattern=".*\S.*" /></label>}
-        {preset && <ClassSetup key={preset.id} preset={preset} skillKeys={skillKeys} />}
+        {preset && <ClassSetup key={`${preset.id}:${originId}:${originChoices.join(',')}`} preset={preset} skillKeys={skillKeys} originSkills={originSkills} />}
         <InitialResources />
         {error && <p role="alert">{error}</p>}
         <button disabled={busy}>Registrar agente</button>

@@ -3,12 +3,18 @@ import CharacterDossier from "../components/CharacterDossier";
 import RitualDetail from "../components/RitualDetail";
 import ObjectDetail from "../components/ObjectDetail";
 import MoneyDetail from "../components/MoneyDetail";
+import AbilityDetail from "../components/AbilityDetail.jsx";
+import AbilityValues from "../components/AbilityValues.jsx";
+import TemplateActions from "../components/TemplateActions.jsx";
+import { ObjectValues } from "../components/ObjectFields";
+import { RitualValues } from "../components/RitualFields";
 import { Link, useLoaderData, useParams } from "react-router";
 import { api, catalogs, checkKind, recordName } from "../api";
 export async function loader({ params }) {
   checkKind(params.kind);
   const record = await api(params.kind + "/" + encodeURIComponent(params.id));
-  if (["agents", "threats", "objects", "money"].includes(params.kind) || params.kind === "homebrews" && record.data.category === "ritual") {
+  if (params.kind === "public") return { ...record, canEdit: false };
+  if (["agents", "threats", "objects", "money", "homebrews"].includes(params.kind)) {
     const profile = await api("profile");
     return { ...record, canEdit: record.owner === profile._id };
   }
@@ -61,12 +67,26 @@ function Values({ value }) {
 export default function Detail() {
   const { kind } = useParams(), record = useLoaderData();
   const { data, _id: recordId } = record;
+  if (kind === "public") return <>
+    <Link to="/arquivo/public">← Modelos públicos</Link>
+    <h1>{recordName(data)}</h1>
+    {record.kind === "objects" ? <ObjectValues data={data} />
+      : data.category === "ability" ? <AbilityValues data={data} />
+        : data.category === "ritual" ? <><p className="ritual-description">{data.desc}</p><RitualValues entry={data} /></>
+          : record.kind === "money" ? <p className="money-description">{data.desc || 'Sem descrição.'}</p>
+            : <Values value={data} />}
+    <TemplateActions record={record} kind={record.kind} />
+  </>;
   if (["agents", "threats"].includes(kind)) {
-    return <CharacterDossier key={kind + ":" + recordId} record={record} kind={kind} canEdit={record.canEdit} />;
+    return <><CharacterDossier key={kind + ":" + recordId} record={record} kind={kind} canEdit={record.canEdit} />
+      {kind === "threats" && <TemplateActions key={recordId} record={record} kind={kind} />}</>;
   }
-  if (kind === "homebrews" && data.category === "ritual") return <RitualDetail key={recordId} record={record} />;
-  if (kind === "objects") return <ObjectDetail key={recordId} record={record} />;
-  if (kind === "money") return <MoneyDetail key={recordId} record={record} />;
+  const reusable = ["homebrews", "objects", "money"].includes(kind);
+  const actions = reusable && <TemplateActions key={recordId} record={record} kind={kind} />;
+  if (kind === "homebrews" && data.category === "ritual") return <><RitualDetail key={recordId} record={record} />{actions}</>;
+  if (kind === "homebrews" && data.category === "ability") return <><AbilityDetail key={recordId} record={record} />{actions}</>;
+  if (kind === "objects") return <><ObjectDetail key={recordId} record={record} />{actions}</>;
+  if (kind === "money") return <><MoneyDetail key={recordId} record={record} />{actions}</>;
   return (
     <>
       <Link to={"/arquivo/" + kind}>← {catalogs[kind]}</Link>
@@ -79,6 +99,7 @@ export default function Detail() {
       <section>
         <Values value={data} />
       </section>
+      {actions}
     </>
   );
 }
