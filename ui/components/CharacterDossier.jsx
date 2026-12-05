@@ -15,6 +15,8 @@ import { withMoneyBalance } from './money.js';
 import ClassProgression from './ClassProgression.jsx';
 import { progressionChanges, progressionClass, withProgressionClass } from './progression.js';
 import PromoneProgression from './PromoneProgression.jsx';
+import CharacterAbilityForm from './CharacterAbilityForm.jsx';
+import AbilityValues from './AbilityValues.jsx';
 
 function Field({ label, value, onChange, type = 'text', min, max, step, required = false, disabled = false, readOnly = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
@@ -95,6 +97,11 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     } else {
       save(withDossier(data, next));
     }
+  }
+  function saveEntry(entry) {
+    const entries = sheet[tab];
+    saveSheet({ ...sheet, [tab]: entryIndex === null ? [...entries, entry]
+      : entries.map((previous, index) => index === entryIndex ? entry : previous) });
   }
   function changeData(group, key, value) {
     setDraft((previous) => ({ ...previous, data: { ...previous.data,
@@ -312,15 +319,18 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                 onChange={(selection) => changeSheet('classProgression', selection)} />}
               <div className="dossier-section-heading"><h2>{tabs.find(([key]) => key === tab)[1]}</h2>{canEdit && !adding && <button type="button" disabled={busy || moneyFormOpen} onClick={() => { setEntryIndex(null); setAdding(true); }}>
                 + {{ attacks: 'Novo ataque', abilities: 'Nova habilidade', rituals: 'Novo ritual', inventory: 'Novo objeto' }[tab]}</button>}</div>
-              {adding && <EntryForm key={tab + ':' + entryIndex} tab={tab} busy={busy} editing={editing}
-                initial={entryIndex === null ? undefined : sheet[tab][entryIndex]} updating={entryIndex !== null}
-                onCancel={() => setAdding(false)} onAdd={(entry) => saveSheet({ ...sheet,
-                  [tab]: entryIndex === null ? [...sheet[tab], entry] : sheet[tab].map((previous, index) => index === entryIndex ? entry : previous) })} />}
+              {adding && (tab === 'abilities'
+                ? <CharacterAbilityForm busy={busy} onCancel={() => setAdding(false)} onAdd={saveEntry} />
+                : <EntryForm key={tab + ':' + entryIndex} tab={tab} busy={busy} editing={editing}
+                  initial={entryIndex === null ? undefined : sheet[tab][entryIndex]} updating={entryIndex !== null}
+                  onCancel={() => setAdding(false)} onAdd={saveEntry} />)}
               {!sheet[tab].length && !adding && <div className="dossier-empty"><span aria-hidden="true">◇</span><h3>{{ attacks: 'Você ainda não possui ataques', abilities: 'Nenhuma habilidade cadastrada', rituals: 'Nenhum ritual cadastrado', inventory: 'Inventário vazio' }[tab]}</h3><p>Os registros do personagem aparecerão aqui.</p></div>}
               <div className="dossier-entries">{sheet[tab].map((entry, index) => <div className="dossier-entry" key={index}><h3>{entry.name}</h3>
                 {tab === 'attacks' && <p className="attack-values">Bônus {entry.bonus >= 0 ? '+' : ''}{entry.bonus} · Dano {entry.damage || 'Não informado'}</p>}
                 {tab === 'rituals' && <RitualValues entry={entry} />}
-                {tab === 'inventory' ? <ObjectValues data={entry} /> : <p>{entry.description}</p>}
+                {tab === 'inventory' ? <ObjectValues data={entry} />
+                  : tab === 'abilities' && entry.category === 'ability' ? <AbilityValues data={{ ...entry, desc: entry.description }} />
+                    : <p>{entry.description}</p>}
                 {tab === 'abilities' && Array.isArray(entry.specialties) && <p>
                   <strong>Especialidades </strong>{entry.specialties.map((key) => skillLabels[key]).filter((label) => typeof label === 'string').join(', ')}
                 </p>}

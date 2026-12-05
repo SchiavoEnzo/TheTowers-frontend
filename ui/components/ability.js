@@ -32,3 +32,9 @@ export function abilityFromForm(form, previous = {}) {
   }
   return { ...previous, name, desc, category: 'ability', extras: { ...previous.extras, rules } };
 }
+
+export function dossierAbility(data, source) {
+  const { desc, ...entry } = structuredClone(data);
+  if (source && !entry.extras?.source) entry.extras = { ...entry.extras, source: structuredClone(source) };
+  return { ...entry, description: desc };
+}
