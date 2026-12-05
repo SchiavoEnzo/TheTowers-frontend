@@ -178,7 +178,7 @@ dd {
 .money-entry h4 { margin: .5rem 0; }
 .money-amount { font-size: 1.5rem; font-weight: 700; margin: .5rem 0; }
 .money-description { white-space: pre-wrap; overflow-wrap: anywhere; }
-.character-dossier .money-search-form, .character-dossier .money-amount-form { max-width: none; margin: 1rem 0; padding: 1rem; }
+.character-dossier .money-amount-form { max-width: none; margin: 1rem 0; padding: 1rem; }
 .character-money select { width: 100%; min-width: 0; }
 .object-form textarea { width: 100%; padding: .7rem; color: inherit; background: var(--surface-input); border: 1px solid var(--input-border); border-radius: .25rem; font: inherit; resize: vertical; }
 .object-fields { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }

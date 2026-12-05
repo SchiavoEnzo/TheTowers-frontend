@@ -53,7 +53,11 @@ export function objectFromForm(form) {
   return data;
 }
 
+export function inventoryEntry(data, source) {
+  return { ...structuredClone(data), name: data.caractheristics.name, description: data.caractheristics.desc,
+    ...(source ? { source: structuredClone(source) } : {}) };
+}
+
 export function inventoryEntryFromForm(form, previous = {}) {
-  const data = objectFromForm(form);
-  return { ...previous, ...data, name: data.caractheristics.name, description: data.caractheristics.desc };
+  return { ...previous, ...inventoryEntry(objectFromForm(form)) };
 }
