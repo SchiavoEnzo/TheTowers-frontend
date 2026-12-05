@@ -1,10 +1,10 @@
 import React from 'react';
 import { readAbility, abilityClasses, abilityTypes, abilityRuleLabels } from './ability.js';
 
-export default function AbilityFields({ initial = {}, disabled = false }) {
+export default function AbilityFields({ initial = {}, disabled = false, autoFocus = false }) {
   const rules = readAbility(initial);
   return <>
-    <label>Nome<input name="name" required maxLength={8192} pattern=".*\S.*" defaultValue={initial.name ?? ''} disabled={disabled} /></label>
+    <label>Nome<input name="name" required maxLength={8192} pattern=".*\S.*" defaultValue={initial.name ?? ''} disabled={disabled} autoFocus={autoFocus} /></label>
     <label>Descrição<textarea name="desc" required maxLength={8192} rows={6} defaultValue={initial.desc ?? ''} disabled={disabled} /></label>
     <fieldset className="ability-classes" disabled={disabled}>
       <legend>Classes</legend>

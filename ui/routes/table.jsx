@@ -15,22 +15,33 @@ export async function loader({ params }) {
     api(path + "/rolls"),
     api("profile"),
   ]);
-  const agents = await Promise.all(
-    campaign.data.users.map((id) => api("agents/" + id)),
-  );
+  const canManage = campaign.owner === profile._id;
+  const [agents, members] = await Promise.all([
+    Promise.all(campaign.data.users.map((id) => api("agents/" + id))),
+    canManage ? api(path + "/members") : [],
+  ]);
   return {
     campaign,
     rolls,
-    agents: agents.filter(
-      (a) => campaign.owner === profile._id || a.owner === profile._id,
-    ),
+    agents: agents.filter((a) => canManage || a.owner === profile._id),
+    canManage,
+    members,
   };
 }
 export async function action({ request, params }) {
-  const f = await request.formData(),
-    [group, key] = f.get("skill").split(".");
+  const f = await request.formData();
+  const path = "campaigns/" + encodeURIComponent(params.id);
   try {
-    await api("campaigns/" + encodeURIComponent(params.id) + "/rolls", "POST", {
+    if (f.get("intent") === "remove-member") {
+      await api(path + "/members", "DELETE", { member: f.get("target") });
+      return { notice: "Participante removido da campanha." };
+    }
+    if (f.get("intent") === "remove-agent") {
+      await api(path + "/agents", "DELETE", { agent: f.get("target") });
+      return { notice: "Agente desvinculado da campanha." };
+    }
+    const [group, key] = String(f.get("skill") || "").split(".");
+    await api(path + "/rolls", "POST", {
       agent: f.get("agent"),
       group,
       key,
@@ -38,17 +49,51 @@ export async function action({ request, params }) {
     return null;
   } catch (e) {
     if (e instanceof Response) throw e;
-    return e.message;
+    return { error: e.message };
   }
 }
+
+function RemoveFromCampaign({ intent, target, label, description, confirmation, busy }) {
+  return <Form method="post" className="campaign-remove" onSubmit={(event) => {
+    if (!window.confirm(confirmation)) event.preventDefault();
+  }}>
+    <input name="intent" type="hidden" value={intent} />
+    <input name="target" type="hidden" value={target} />
+    <button className="secondary" disabled={busy} aria-label={`${label} ${description}`}>{label}</button>
+  </Form>;
+}
+
+function CampaignPeople({ agents, members, busy }) {
+  return <>
+    <h2>Participantes</h2>
+    {members.length ? <ul className="campaign-roster">{members.map(({ id, name }) => {
+      const linked = agents.filter(({ owner }) => owner === id);
+      const label = name || linked[0]?.data.caractheristics["player-name"] || `Participante ${id.slice(-6)}`;
+      return <li key={id}>
+        <div><strong>{label}</strong>{linked.length > 0 && <p>{linked.map(({ data }) => recordName(data)).join(", ")}</p>}</div>
+        <RemoveFromCampaign intent="remove-member" target={id} label="Remover participante" description={label} busy={busy}
+          confirmation={`Remover ${label} da campanha e desvincular seus agentes?`} />
+      </li>;
+    })}</ul> : <p>Nenhum participante convidado.</p>}
+    <h2>Agentes vinculados</h2>
+    {agents.length ? <ul className="campaign-roster">{agents.map(({ _id, data }) => <li key={_id}>
+      <Link to={"/ficha/agents/" + _id}>{recordName(data)}</Link>
+      <RemoveFromCampaign intent="remove-agent" target={_id} label="Desvincular agente" description={recordName(data)} busy={busy}
+        confirmation={`Desvincular ${recordName(data)} desta campanha?`} />
+    </li>)}</ul> : <p>Nenhum agente vinculado.</p>}
+  </>;
+}
+
 export default function Table() {
-  const { campaign, rolls, agents } = useLoaderData(),
-    error = useActionData(),
+  const { campaign, rolls, agents, members, canManage } = useLoaderData(),
+    feedback = useActionData(),
     busy = useNavigation().state !== "idle";
   return (
     <>
       <Link to="/arquivo/campaigns">← Campanhas</Link>
       <h1>{campaign.data.name}</h1>
+      {feedback?.error && <p role="alert">{feedback.error}</p>}
+      {feedback?.notice && <p role="status">{feedback.notice}</p>}
       <h2>Mesa de rolagens</h2>
       {agents.length ? (
         <Form method="post">
@@ -90,11 +135,11 @@ export default function Table() {
             </select>
           </label>
           <button disabled={busy}>Rolar 1d20</button>
-          {error && <p role="alert">{error}</p>}
         </Form>
       ) : (
         <p>Nenhum agente disponível para rolar nesta mesa.</p>
       )}
+      {canManage && <CampaignPeople agents={agents} members={members} busy={busy} />}
       <h2>Histórico</h2>
       {!rolls.length && <p>Nenhuma rolagem registrada.</p>}
       <ol>

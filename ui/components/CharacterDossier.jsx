@@ -16,7 +16,9 @@ import ClassProgression from './ClassProgression.jsx';
 import { progressionChanges, progressionClass, withProgressionClass } from './progression.js';
 import PromoneProgression from './PromoneProgression.jsx';
 import DossierEntryAddition from './DossierEntryAddition.jsx';
+import AbilityFields from './AbilityFields.jsx';
 import AbilityValues from './AbilityValues.jsx';
+import { abilityFromForm, dossierAbility } from './ability.js';
 
 function Field({ label, value, onChange, type = 'text', min, max, step, required = false, disabled = false, readOnly = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
@@ -38,25 +40,31 @@ function Resource({ label, annotation, value, max, color, onChange, disabled }) 
   </div>;
 }
 
-function EntryForm({ tab, onAdd, onCancel, busy, editing, initial = {}, updating = false }) {
+function EntryForm({ tab, onAdd, onCancel, busy, editing, initial = {}, updating = false, progressionCatalog }) {
   const [error, setError] = useState('');
+  const template = initial.progression && progressionCatalog?.abilities.find(({ id }) => id === initial.progression.templateId);
+  const ability = tab === 'abilities' && { ...initial, desc: initial.description,
+    extras: { ...initial.extras, rules: initial.extras?.rules ?? template?.rules } };
   return <form className="dossier-entry-form" onSubmit={(event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     try {
       setError('');
+      if (ability) { onAdd(dossierAbility(abilityFromForm(form, ability))); return; }
       if (tab === 'inventory') { onAdd(inventoryEntryFromForm(form, initial)); return; }
       onAdd({ ...initial, name: form.get('name').trim(), description: form.get('description').trim(),
         ...(tab === 'rituals' ? ritualFromForm(form) : {}),
         ...(tab === 'attacks' ? { damage: form.get('damage').trim(), bonus: Number(form.get('bonus')) } : {}) });
     } catch (failure) { setError(failure.message); }
   }}>
-    {tab !== 'inventory' && <label>Nome<input name="name" required pattern=".*\S.*" maxLength={8192} defaultValue={initial.name || ''} /></label>}
-    {tab === 'attacks' && <div className="dossier-inline-fields"><label>Dano (ex.: 2d6+3)<input name="damage" maxLength={60} /></label>
-      <label>Bônus de ataque<input name="bonus" type="number" required defaultValue={0} /></label></div>}
-    {tab === 'rituals' && <RitualFields initial={initial} disabled={busy} />}
-    {tab === 'inventory' ? <><p>Os campos com * são obrigatórios.</p><ObjectFields initial={initial} disabled={busy} /></>
-      : <label>Descrição<textarea name="description" maxLength={8192} rows={4} defaultValue={initial.description || ''} /></label>}
+    {ability ? <AbilityFields initial={ability} disabled={busy} autoFocus /> : <>
+      {tab !== 'inventory' && <label>Nome<input name="name" required pattern=".*\S.*" maxLength={8192} defaultValue={initial.name || ''} /></label>}
+      {tab === 'attacks' && <div className="dossier-inline-fields"><label>Dano (ex.: 2d6+3)<input name="damage" maxLength={60} /></label>
+        <label>Bônus de ataque<input name="bonus" type="number" required defaultValue={0} /></label></div>}
+      {tab === 'rituals' && <RitualFields initial={initial} disabled={busy} />}
+      {tab === 'inventory' ? <><p>Os campos com * são obrigatórios.</p><ObjectFields initial={initial} disabled={busy} /></>
+        : <label>Descrição<textarea name="description" maxLength={8192} rows={4} defaultValue={initial.description || ''} /></label>}
+    </>}
     {error && <p role="alert">{error}</p>}
     <div className="dossier-actions"><button disabled={busy}>{updating ? 'Aplicar alterações' : editing ? 'Adicionar' : 'Salvar'}</button><button type="button" className="secondary" disabled={busy} onClick={onCancel}>Cancelar</button></div>
   </form>;
@@ -100,8 +108,14 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   }
   function saveEntry(entry) {
     const entries = sheet[tab];
-    saveSheet({ ...sheet, [tab]: entryIndex === null ? [...entries, entry]
-      : entries.map((previous, index) => index === entryIndex ? entry : previous) });
+    const next = { ...sheet, [tab]: entryIndex === null ? [...entries, entry]
+      : entries.map((previous, index) => index === entryIndex ? entry : previous) };
+    if (tab === 'abilities' && entry.progression) {
+      const { classId, templateId, nex } = entry.progression;
+      const { name, description, extras, specialties } = entry;
+      next.abilityOverrides = { ...sheet.abilityOverrides, [`${classId}:${templateId}:${nex}`]: { name, description, extras, specialties } };
+    }
+    saveSheet(next);
   }
   function changeData(group, key, value) {
     setDraft((previous) => ({ ...previous, data: { ...previous.data,
@@ -332,6 +346,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                 ? <DossierEntryAddition tab={tab} busy={busy} onCancel={() => setAdding(false)} onAdd={saveEntry} />
                 : <EntryForm key={tab + ':' + entryIndex} tab={tab} busy={busy} editing={editing}
                   initial={entryIndex === null ? undefined : sheet[tab][entryIndex]} updating={entryIndex !== null}
+                  progressionCatalog={record.progressionCatalog}
                   onCancel={() => setAdding(false)} onAdd={saveEntry} />)}
               {!sheet[tab].length && !adding && <div className="dossier-empty"><span aria-hidden="true">◇</span><h3>{{ attacks: 'Você ainda não possui ataques', abilities: 'Nenhuma habilidade cadastrada', rituals: 'Nenhum ritual cadastrado', inventory: 'Inventário vazio' }[tab]}</h3><p>Os registros do personagem aparecerão aqui.</p></div>}
               <div className="dossier-entries">{sheet[tab].map((entry, index) => <div className="dossier-entry" key={index}><h3>{entry.name}</h3>
@@ -345,9 +360,9 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                 </p>}
                 <div className="dossier-actions">{tab === 'attacks' && <><button type="button" onClick={() => roll(entry.name, '1d20', entry.bonus)}>Rolar ataque</button>
                   {entry.damage && <button type="button" className="secondary" onClick={() => roll('Dano · ' + entry.name, entry.damage)}>Rolar dano</button>}</>}
-                  {canEdit && ['rituals', 'inventory'].includes(tab) && <button type="button" className="secondary" disabled={busy || adding || moneyFormOpen} onClick={() => {
+                  {canEdit && ['abilities', 'rituals', 'inventory'].includes(tab) && <button type="button" className="secondary" disabled={busy || adding || moneyFormOpen} onClick={() => {
                     setEntryIndex(index); setAdding(true);
-                  }}>{tab === 'rituals' ? 'Editar ritual' : 'Editar objeto'}</button>}
+                  }}>{{ abilities: 'Editar habilidade', rituals: 'Editar ritual', inventory: 'Editar objeto' }[tab]}</button>}
                   {canEdit && !(tab === 'abilities' && entry.progression) && <button type="button" className="secondary" disabled={busy || adding || moneyFormOpen} onClick={() => {
                     if (window.confirm(`Remover “${entry.name}” do dossiê?`)) saveSheet({ ...sheet, [tab]: sheet[tab].filter((_, position) => position !== index) });
                   }}>{tab === 'inventory' ? 'Excluir objeto' : 'Remover'}</button>}</div></div>)}</div>
