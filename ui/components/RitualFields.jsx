@@ -17,6 +17,14 @@ export default function RitualFields({ initial, disabled = false }) {
   </fieldset>;
 }
 
+export function RitualRecordFields({ initial = {}, disabled = false }) {
+  return <>
+    <label>Nome<input name="name" required pattern=".*\S.*" maxLength={8192} defaultValue={initial.name || ''} disabled={disabled} /></label>
+    <label>Descrição<textarea name="desc" required maxLength={8192} rows={4} defaultValue={initial.desc || ''} disabled={disabled} /></label>
+    <RitualFields initial={initial} disabled={disabled} />
+  </>;
+}
+
 export function RitualValues({ entry }) {
   const ritual = readRitual(entry);
   return <dl className="ritual-values">{Object.entries(ritualLabels).map(([key, label]) => <div key={key}>

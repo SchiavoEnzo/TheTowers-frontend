@@ -31,3 +31,15 @@ export function ritualFromForm(form) {
   if (result.maxFinalDice < result.baseDice) throw new Error('O máximo final de dados deve ser maior ou igual aos dados base.');
   return result;
 }
+
+export function ritualRecordFromForm(form, previous = {}) {
+  const name = String(form.get('name') ?? '').trim(), desc = String(form.get('desc') ?? '').trim();
+  if (!name || !desc) throw new Error('Preencha o nome e a descrição do ritual.');
+  return { ...previous, ...ritualFromForm(form), category: 'ritual', name, desc };
+}
+
+export function dossierRitual(data, source) {
+  const { desc, ...entry } = structuredClone(data);
+  if (source && !entry.extras?.source) entry.extras = { ...entry.extras, source: structuredClone(source) };
+  return { ...entry, description: desc };
+}

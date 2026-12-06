@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { abilityFromForm, readAbility } from '../ui/components/ability.js';
+import { abilityFromForm, dossierAbility, readAbility } from '../ui/components/ability.js';
 
 function form(overrides = {}) {
   const data = new FormData();
@@ -42,4 +42,16 @@ test('habilidades antigas ou com extras incompletos continuam legíveis', () => 
     classes: ['especialista'], type: 'power', minNex: 0, repeatable: false, track: '', prerequisites: '',
     peCost: '', action: '', frequency: '', choices: '', element: '',
   });
+});
+test('a cópia para o dossiê mantém os campos do catálogo e a fonte do modelo público', () => {
+  const data = abilityFromForm(form({ track: 'Técnico', peCost: '2 PE', action: 'Livre', frequency: 'Uma vez por cena',
+    choices: 'Escolha um dispositivo', repeatable: 'on' }), { extras: { rules: { nexMilestones: [15, 30] } } });
+  const source = { type: 'book', page: 29 };
+  const entry = dossierAbility(data, source);
+  assert.equal(entry.description, data.desc);
+  assert.equal(entry.name, data.name);
+  assert.equal(entry.category, 'ability');
+  assert.deepEqual(entry.extras, { ...data.extras, source });
+  entry.extras.rules.classes.push('ocultista');
+  assert.deepEqual(data.extras.rules.classes, ['especialista']);
 });

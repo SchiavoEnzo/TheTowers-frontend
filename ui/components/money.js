@@ -12,6 +12,12 @@ export function moneyTypeFromForm(form) {
   return { name, ...(desc ? { desc } : {}) };
 }
 
+export function newMoneyTypeId() {
+  const time = Math.floor(Date.now() / 1000).toString(16).padStart(8, '0');
+  const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return time + suffix;
+}
+
 export function withMoneyBalance(data, { id, amount, remove = false }) {
   if (!/^[a-f0-9]{24}$/.test(id)) throw new Error('Selecione um tipo de dinheiro válido.');
   const linked = data.habilities.money || [];

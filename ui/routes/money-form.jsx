@@ -2,6 +2,7 @@ import React from 'react';
 import { Form, Link, redirect, useActionData, useLoaderData, useNavigation } from 'react-router';
 import { api } from '../api';
 import { moneyTypeFromForm } from '../components/money.js';
+import MoneyTypeFields from '../components/MoneyTypeFields.jsx';
 
 export const loader = ({ params }) => params.id ? api('money/' + encodeURIComponent(params.id)) : null;
 
@@ -24,8 +25,7 @@ export default function MoneyForm() {
     <Link to={back}>← {record ? 'Tipo de dinheiro' : 'Tipos de dinheiro'}</Link>
     <h1>{record ? 'Editar tipo de dinheiro' : 'Novo tipo de dinheiro'}</h1>
     <Form method="post" className="money-type-form" key={record?._id || 'new'}>
-      <label>Nome<input name="name" required pattern=".*\S.*" maxLength={8192} disabled={busy} defaultValue={record?.data.name || ''} /></label>
-      <label>Descrição<textarea name="desc" maxLength={8192} rows={4} disabled={busy} defaultValue={record?.data.desc || ''} /></label>
+      <MoneyTypeFields initial={record?.data} disabled={busy} />
       <p>As quantidades são definidas separadamente no inventário de cada personagem.</p>
       {error && <p role="alert">{error}</p>}
       <div className="dossier-actions"><button disabled={busy}>{busy ? 'Salvando…' : 'Salvar tipo de dinheiro'}</button><Link to={back}>Cancelar</Link></div>
