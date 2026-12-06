@@ -11,7 +11,12 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .dossier-toolbar, .dossier-actions, .dossier-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .dossier-toolbar { margin-bottom: 24px; }
 .dossier-actions { justify-content: flex-start; }
-.dossier-customization-actions { display: flex; align-items: center; gap: 8px; }
+.dossier-inventory-capacity { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); }
+.dossier-inventory-capacity dl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
+.dossier-inventory-capacity dt { color: var(--text-muted); }
+.dossier-inventory-capacity dd { margin: 4px 0 0; font-weight: 600; }
+.dossier-inventory-capacity .dossier-field { margin-top: 12px; }
+.dossier-customization-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .character-dossier .dossier-customization-actions [aria-pressed='true'] { background: var(--surface-secondary); border-color: var(--accent); }
 .character-dossier .dossier-save { background: var(--button-background); border-color: var(--button-border); color: #fff; }
 .character-dossier #dossier-customization { display: none; }

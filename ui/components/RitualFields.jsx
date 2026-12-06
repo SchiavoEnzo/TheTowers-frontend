@@ -21,5 +21,7 @@ export function RitualValues({ entry }) {
   const ritual = readRitual(entry);
   return <dl className="ritual-values">{Object.entries(ritualLabels).map(([key, label]) => <div key={key}>
     <dt>{label}</dt><dd>{key === 'elements' ? ritual.elements.join(', ') || 'Não informado' : ritual[key] === '' ? 'Não informado' : ritual[key]}</dd>
-  </div>)}</dl>;
+  </div>)}
+    {Number.isInteger(entry.extras?.peCost) && <div><dt>Custo base</dt><dd>{entry.extras.peCost} PE</dd></div>}
+  </dl>;
 }

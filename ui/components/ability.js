@@ -1,7 +1,8 @@
 export const abilityClasses = { combatente: 'Combatente', especialista: 'Especialista', ocultista: 'Ocultista' };
-export const abilityTypes = { class: 'Habilidade de classe', power: 'Poder de classe', track: 'Habilidade de trilha', progression: 'Progressão' };
+export const abilityTypes = { class: 'Habilidade de classe', power: 'Poder de classe', track: 'Habilidade de trilha',
+  progression: 'Progressão', paranormal: 'Poder paranormal', reference: 'Referência de regras' };
 export const abilityRuleLabels = { track: 'Trilha', prerequisites: 'Pré-requisitos', peCost: 'Custo em PE',
-  action: 'Ação', frequency: 'Frequência', choices: 'Escolhas' };
+  action: 'Ação', frequency: 'Frequência', choices: 'Escolhas', element: 'Elemento' };
 const text = (value) => typeof value === 'string' ? value : '';
 
 export function readAbility(data) {

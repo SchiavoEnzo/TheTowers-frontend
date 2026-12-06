@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
 import {
   attributes, naturals, resources, derivedResources, existenceLimit, calculatedMaximum, armorReductionLabel,
@@ -8,8 +8,8 @@ import {
 import RitualFields, { RitualValues } from './RitualFields';
 import { ritualFromForm } from './ritual.js';
 import ObjectFields, { ObjectValues } from './ObjectFields';
-import { inventoryEntryFromForm } from './object.js';
-import LinkedObjects from './LinkedObjects';
+import { inventoryEntryFromForm, inventoryLoad, rankCategory } from './object.js';
+import LinkedObjects, { useLinkedObjects } from './LinkedObjects';
 import CharacterMoney from './CharacterMoney';
 import { withMoneyBalance } from './money.js';
 import ClassProgression from './ClassProgression.jsx';
@@ -33,6 +33,26 @@ function Resource({ label, annotation, value, max, color, onChange, disabled }) 
       <button type="button" aria-label={`Aumentar ${label}`} disabled={disabled || value >= max} onClick={() => onChange(Math.min(value + 1, max))}>+</button>
       <button type="button" aria-label={`Restaurar ${label}`} disabled={disabled || value === max} onClick={() => onChange(max)}>»</button>
     </div>
+  </div>;
+}
+
+const formatLoad = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 14 });
+
+function InventoryCapacity({ rank, space, entries, linkedItems, editing, busy, onChange }) {
+  const { weight, remaining, incomplete } = inventoryLoad(space, entries, linkedItems);
+  return <div className="dossier-inventory-capacity">
+    <dl>
+      <div><dt>Categoria da patente</dt><dd>{rankCategory(rank) ?? 'Indisponível'}</dd></div>
+      <div><dt>{incomplete ? 'Peso conhecido' : 'Peso total'}</dt><dd>{formatLoad.format(weight)}</dd></div>
+      <div><dt>Espaço disponível</dt><dd>{remaining === null ? 'Não informado'
+        : remaining < 0 ? '0' : incomplete ? 'Indeterminado' : formatLoad.format(remaining)}</dd></div>
+      {!editing && <div><dt>Espaço</dt><dd>{Number.isFinite(space) ? formatLoad.format(space) : 'Não informado'}</dd></div>}
+    </dl>
+    {editing && <Field label="Espaço" value={space} type="number" min={0} step="any" disabled={busy} onChange={onChange} />}
+    {remaining < 0 && <p role="status" className="dossier-message error">
+      O peso excede o espaço em {incomplete ? 'pelo menos ' : ''}{formatLoad.format(-remaining)}.
+    </p>}
+    {incomplete && <p className="dossier-hint">Há objetos sem peso informado ou com dados indisponíveis.</p>}
   </div>;
 }
 
@@ -61,6 +81,7 @@ function EntryForm({ tab, onAdd, onCancel, busy, editing, initial = {}, updating
 }
 
 export default function CharacterDossier({ record, kind, canEdit }) {
+  const navigate = useNavigate();
   const [savedData, setData] = useState(record.data);
   const [draft, setDraft] = useState(null);
   const editing = draft !== null;
@@ -71,14 +92,34 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   const [moneyFormOpen, setMoneyFormOpen] = useState(false);
   const [promoneBets, setPromoneBets] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [expression, setExpression] = useState('1d20');
   const [result, setResult] = useState(null);
   const sheet = draft?.sheet ?? readDossier(data);
+  const linkedIds = data.habilities['atained-objects'] || [];
+  const linkedItems = useLinkedObjects(tab === 'inventory' ? linkedIds : []);
   const identity = data.caractheristics;
   const enforceRules = record.characterRulesExempt !== true;
   const progression = editing && progressionChanges(data.atributes.level, sheet.nex, savedData.atributes.level, readDossier(savedData).nex);
+  async function removeCharacter() {
+    if (!window.confirm(`Excluir permanentemente “${identity.name}”?`)) return;
+    setDeleting(true);
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await api(`${kind}/${encodeURIComponent(record._id)}`, 'DELETE');
+      navigate('/arquivo/' + kind, { replace: true });
+    } catch (failure) {
+      if (failure instanceof Response) navigate('/');
+      else setError(failure.message);
+    } finally {
+      setDeleting(false);
+      setBusy(false);
+    }
+  }
   async function save(next) {
     setBusy(true); setError(''); setNotice('');
     try {
@@ -147,6 +188,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
       if (next.atributes[key] === '') delete next.atributes[key];
     }
     if (next.vd === '') delete next.vd;
+    if (next.space === '') delete next.space;
     save(next);
   }
   function roll(label, dice = '1d20', bonus = 0) {
@@ -160,6 +202,9 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     <div className="dossier-toolbar"><Link to={'/arquivo/' + kind}>← Arquivo de {kind === 'agents' ? 'agentes' : 'ameaças'}</Link>
       <div className="dossier-actions"><Link to="/arquivo/campaigns">Campanhas ↗</Link>
         {canEdit && <div className="dossier-customization-actions">
+          {!editing && <button type="button" className="secondary" disabled={busy || adding || moneyFormOpen} onClick={removeCharacter}>
+            {deleting ? 'Excluindo…' : 'Excluir personagem'}
+          </button>}
           <button type="button" disabled={busy} aria-pressed={editing} onClick={() => {
             if (editing) { cancelEditing(); return; }
             setDraft({ data: structuredClone(savedData), sheet: readDossier(savedData) });
@@ -312,6 +357,9 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                 onChange={(selection) => changeSheet('classProgression', selection)} />}
               <div className="dossier-section-heading"><h2>{tabs.find(([key]) => key === tab)[1]}</h2>{canEdit && !adding && <button type="button" disabled={busy || moneyFormOpen} onClick={() => { setEntryIndex(null); setAdding(true); }}>
                 + {{ attacks: 'Novo ataque', abilities: 'Nova habilidade', rituals: 'Novo ritual', inventory: 'Novo objeto' }[tab]}</button>}</div>
+              {tab === 'inventory' && <InventoryCapacity rank={data.rank} space={data.space}
+                entries={sheet.inventory} linkedItems={linkedItems} editing={editing} busy={busy}
+                onChange={(space) => setDraft((previous) => ({ ...previous, data: { ...previous.data, space } }))} />}
               {adding && <EntryForm key={tab + ':' + entryIndex} tab={tab} busy={busy} editing={editing}
                 initial={entryIndex === null ? undefined : sheet[tab][entryIndex]} updating={entryIndex !== null}
                 onCancel={() => setAdding(false)} onAdd={(entry) => saveSheet({ ...sheet,
@@ -332,7 +380,8 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                   {canEdit && !(tab === 'abilities' && entry.progression) && <button type="button" className="secondary" disabled={busy || adding} onClick={() => {
                     if (window.confirm(`Remover “${entry.name}” do dossiê?`)) saveSheet({ ...sheet, [tab]: sheet[tab].filter((_, position) => position !== index) });
                   }}>{tab === 'inventory' ? 'Excluir objeto' : 'Remover'}</button>}</div></div>)}</div>
-              {tab === 'inventory' && <LinkedObjects ids={data.habilities['atained-objects'] || []} canEdit={canEdit} busy={busy || adding || moneyFormOpen} onChange={changeLinkedObjects} />}
+              {tab === 'inventory' && <LinkedObjects ids={linkedIds} linkedItems={linkedItems} canEdit={canEdit}
+                busy={busy || adding || moneyFormOpen} onChange={changeLinkedObjects} />}
               {tab === 'inventory' && <CharacterMoney key={editing ? 'draft' : 'saved'} ids={data.habilities.money || []}
                 balances={data.habilities['money-balances'] || {}} canEdit={canEdit} busy={busy || adding}
                 onChange={changeMoney} onFormStateChange={setMoneyFormOpen} />}

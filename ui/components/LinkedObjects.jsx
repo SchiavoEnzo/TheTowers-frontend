@@ -3,10 +3,9 @@ import { Link, useNavigate } from 'react-router';
 import { api, recordName } from '../api';
 import { ObjectValues } from './ObjectFields';
 
-export default function LinkedObjects({ ids, canEdit, busy, onChange }) {
+export function useLinkedObjects(ids) {
   const navigate = useNavigate();
-  const [linked, setLinked] = useState([]), [options, setOptions] = useState([]);
-  const [error, setError] = useState(''), [loading, setLoading] = useState(false), [selected, setSelected] = useState('');
+  const [linked, setLinked] = useState([]);
   const idsKey = JSON.stringify(ids);
   useEffect(() => {
     let active = true;
@@ -20,6 +19,14 @@ export default function LinkedObjects({ ids, canEdit, busy, onChange }) {
     })).then((records) => { if (active) setLinked(records); });
     return () => { active = false; };
   }, [idsKey, navigate]);
+  const current = new Map(linked.map((record) => [record._id, record]));
+  return ids.map((id) => current.get(id));
+}
+
+export default function LinkedObjects({ ids, linkedItems, canEdit, busy, onChange }) {
+  const navigate = useNavigate();
+  const [options, setOptions] = useState([]);
+  const [error, setError] = useState(''), [loading, setLoading] = useState(false), [selected, setSelected] = useState('');
   async function search(event) {
     event.preventDefault();
     const query = new FormData(event.currentTarget).get('q');
@@ -47,8 +54,8 @@ export default function LinkedObjects({ ids, canEdit, busy, onChange }) {
     </>}
     {error && <p role="alert">{error}</p>}
     {!ids.length && <p>Nenhum objeto vinculado.</p>}
-    {!!ids.length && linked.length === 0 && <p role="status">Carregando objetos…</p>}
-    {linked.map((record) => <div className="dossier-entry" key={record._id}>
+    {linkedItems.some((record) => !record) && <p role="status">Carregando objetos…</p>}
+    {linkedItems.filter(Boolean).map((record) => <div className="dossier-entry" key={record._id}>
       <h3>{record.unavailable ? 'Objeto indisponível' : recordName(record.data)}</h3>
       {!record.unavailable && <><ObjectValues data={record.data} />
         {canEdit && <p><Link to={'/ficha/objects/' + record._id}>Abrir objeto para editar ou excluir →</Link></p>}</>}

@@ -40,6 +40,6 @@ test('habilidades antigas ou com extras incompletos continuam legíveis', () => 
   assert.deepEqual(readAbility({ extras: { rules: { classes: ['especialista', 'invalida'], type: 'invalido', minNex: -1,
     prerequisites: 10, repeatable: 'true' } } }), {
     classes: ['especialista'], type: 'power', minNex: 0, repeatable: false, track: '', prerequisites: '',
-    peCost: '', action: '', frequency: '', choices: '',
+    peCost: '', action: '', frequency: '', choices: '', element: '',
   });
 });

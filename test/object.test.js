@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { objectFromForm, inventoryEntryFromForm, readObject } from '../ui/components/object.js';
+import { objectFromForm, inventoryEntryFromForm, inventoryLoad, rankCategory, readObject } from '../ui/components/object.js';
 import { readDossier, withDossier } from '../ui/components/character.js';
 
 const values = {
+  category: 'VII', weight: '1.5',
   'caractheristics.name': 'Lanterna', 'caractheristics.desc': 'Ilumina o caminho', 'caractheristics.age': '2 anos',
   'caractheristics.formation': 'Metal', 'caractheristics.origin': 'Torre', 'caractheristics.personality': 'Instável',
   'caractheristics.history': 'Encontrada nas ruínas', 'atributes.status': 'Intacta', 'atributes.level': '0',
@@ -22,6 +23,8 @@ test('formulário envia o modelo base completo, preservando zero, negativos e fr
   const data = objectFromForm(form());
   assert.equal(data.caractheristics.name, 'Lanterna');
   assert.equal(data.caractheristics.formation, 'Metal');
+  assert.equal(data.category, 'VII');
+  assert.equal(data.weight, 1.5);
   assert.equal(data.atributes.level, 0);
   assert.equal(data.atributes.dp, -1);
   assert.equal(data.atributes.sanity, 2.5);
@@ -31,6 +34,21 @@ test('formulário envia o modelo base completo, preservando zero, negativos e fr
   assert.throws(() => objectFromForm(form({ 'atributes.benefits.status': '' })));
   assert.throws(() => objectFromForm(form({ 'atributes.damage.physical': '2d6' })));
   assert.throws(() => objectFromForm(form({ 'atributes.dp': 'Infinity' })));
+  assert.throws(() => objectFromForm(form({ category: 'VIII' })));
+  assert.throws(() => objectFromForm(form({ weight: '' })));
+  assert.throws(() => objectFromForm(form({ weight: '-1' })));
+});
+
+test('carga soma objetos da ficha e do catálogo e distingue pesos desconhecidos', () => {
+  assert.deepEqual(inventoryLoad(4, [{ weight: 1.5 }], [{ data: { weight: 3 } }]),
+    { weight: 4.5, remaining: -0.5, incomplete: false });
+  assert.deepEqual(inventoryLoad(4, [{ name: 'Antigo' }], [undefined]),
+    { weight: 0, remaining: 4, incomplete: true });
+  assert.equal(inventoryLoad(0.3, [{ weight: 0.1 }, { weight: 0.2 }], []).remaining, 0);
+  assert.equal(inventoryLoad(undefined, [], []).remaining, null);
+  assert.equal(rankCategory('Oficial de Operações'), 'IV');
+  assert.equal(rankCategory('Recruta'), 'I');
+  assert.equal(rankCategory(undefined), undefined);
 });
 
 test('campos opcionais vazios são removidos e não viram zero ou strings inválidas', () => {
