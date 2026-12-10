@@ -10,7 +10,7 @@ export default function ObjectDetail({ record }) {
     if (!window.confirm(`Excluir o objeto “${record.data.caractheristics.name}”?`)) return;
     setBusy(true); setError('');
     try {
-      await api('objects/' + encodeURIComponent(record._id), 'DELETE');
+      await api('objects/' + encodeURIComponent(record._id), 'DELETE', undefined, { revision: record.revision ?? 0 });
       navigate('/arquivo/homebrews?category=object');
     } catch (failure) {
       if (failure instanceof Response) navigate('/');

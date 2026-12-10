@@ -1,8 +1,9 @@
 import React from "react";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
 import { api } from "../api";
+import { pendingInvitation } from '../components/campaign.js';
 export function loader() {
-  if (sessionStorage.getItem("torres.session")) throw redirect("/central");
+  if (sessionStorage.getItem("torres.session")) throw redirect(pendingInvitation() || "/central");
   return null;
 }
 export async function action({ request }) {
@@ -17,7 +18,7 @@ export async function action({ request }) {
   } catch (e) {
     return e.message;
   }
-  return redirect("/central");
+  return redirect(pendingInvitation() || "/central");
 }
 export default function Login() {
   const error = useActionData(),

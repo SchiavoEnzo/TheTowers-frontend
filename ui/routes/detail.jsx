@@ -8,10 +8,11 @@ import AbilityValues from "../components/AbilityValues.jsx";
 import TemplateActions from "../components/TemplateActions.jsx";
 import { ObjectValues } from "../components/ObjectFields";
 import { RitualValues } from "../components/RitualFields";
-import { Link, useLoaderData, useParams } from "react-router";
+import { Link, redirect, useLoaderData, useParams } from "react-router";
 import { api, catalogs, checkKind, recordName } from "../api";
 export async function loader({ params }) {
   checkKind(params.kind);
+  if (params.kind === 'campaigns') return redirect('/mesa/' + encodeURIComponent(params.id));
   const record = await api(params.kind + "/" + encodeURIComponent(params.id));
   if (params.kind === "public") return { ...record, canEdit: false };
   if (["agents", "threats", "objects", "money", "homebrews"].includes(params.kind)) {

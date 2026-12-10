@@ -12,6 +12,7 @@ import * as ritual from "./routes/ritual-form";
 import * as object from "./routes/object-form";
 import * as money from "./routes/money-form";
 import * as ability from "./routes/ability-form";
+import * as joinCampaign from './routes/join-campaign.jsx';
 
 function Layout() {
   return <div lang="pt-BR"><header><Link to="/central"><img src="/towers-icon.svg" width="32" height="32" alt="" />THE TOWERS</Link><span>ARQUIVO DE CAMPO</span></header><main><Outlet /></main></div>;
@@ -33,6 +34,7 @@ const router = createBrowserRouter([{
   children: [
     screen("/", login), screen("/central", hub), screen("/perfil", profile),
     screen("/arquivo/:kind", catalog), screen("/campanhas/nova", campaign),
+    screen('/campanhas/:id/entrar', joinCampaign),
     screen("/mesa/:id", table), screen("/agentes/novo", agent),
     screen("/ficha/:kind/:id", detail),
     screen("/rituais/novo", ritual), screen("/rituais/:id/editar", ritual),

@@ -9,6 +9,7 @@ import {
 } from "react-router";
 import template from "../../examples/agent.json";
 import { api } from "../api";
+import { pendingInvitation } from '../components/campaign.js';
 import { resources, derivedResources, calculatedMaximum, armorReductionLabel, skillLabels, skills } from "../components/character.js";
 import AgentOrigin from "../components/AgentOrigin.jsx";
 import { withAgentSelections, withInitialResources } from "../components/agent-creation.js";
@@ -34,7 +35,7 @@ export async function action({ request }) {
   withInitialResources(agent, form);
   try {
     const { _id } = await api("agents", "POST", agent);
-    return redirect("/ficha/agents/" + _id);
+    return redirect(pendingInvitation() || "/ficha/agents/" + _id);
   } catch (e) {
     if (e instanceof Response) throw e;
     return e.message;

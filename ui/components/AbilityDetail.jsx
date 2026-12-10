@@ -9,7 +9,7 @@ export default function AbilityDetail({ record }) {
   async function remove() {
     if (!window.confirm(`Excluir a habilidade “${record.data.name}”?`)) return;
     setBusy(true); setError('');
-    try { await api('homebrews/' + record._id, 'DELETE'); navigate('/arquivo/homebrews?category=ability'); }
+    try { await api('homebrews/' + record._id, 'DELETE', undefined, { revision: record.revision ?? 0 }); navigate('/arquivo/homebrews?category=ability'); }
     catch (failure) { if (failure instanceof Response) navigate('/'); else setError(failure.message); }
     finally { setBusy(false); }
   }

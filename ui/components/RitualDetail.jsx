@@ -10,7 +10,7 @@ export default function RitualDetail({ record }) {
     if (!window.confirm(`Excluir o ritual “${record.data.name}”?`)) return;
     setBusy(true); setError('');
     try {
-      await api('homebrews/' + encodeURIComponent(record._id), 'DELETE');
+      await api('homebrews/' + encodeURIComponent(record._id), 'DELETE', undefined, { revision: record.revision ?? 0 });
       navigate('/arquivo/homebrews?category=ritual');
     } catch (failure) {
       if (failure instanceof Response) navigate('/');

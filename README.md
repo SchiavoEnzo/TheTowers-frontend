@@ -20,6 +20,14 @@ Configure `BACKEND_URL` com a origem do backend, por exemplo `http://localhost:3
 
 Não configure MongoDB nem copie segredos do backend para este repositório. O frontend depende apenas da API HTTP; não importa arquivos do outro repositório.
 
+## Campanhas e convidados
+
+A campanha abre em `/mesa/:id`, organizada nas abas **Informações**, **Agentes**, **Rolagens** e, para o mestre, **Convidados**. Informações reúne descrição, período, dificuldade e totais dos vínculos. Agentes mostra nomes, classe, patente e jogador; cada cartão abre a ficha correspondente. Participantes podem vincular agentes próprios; somente o mestre pode desvincular agentes ou remover convidados. Fichas de outros participantes são somente leitura.
+
+Em **Convidados**, o mestre gera e copia um link válido por 24 horas. Gerar outro link invalida o anterior. O código fica no fragmento `#codigo=`, fora da URL enviada ao servidor. Ao abrir o link, o convidado faz login e precisa selecionar um agente próprio antes de entrar; se criar um agente nesse percurso, retorna ao convite. O retorno pendente fica no `sessionStorage`, validado para aceitar somente o caminho interno de convite. A seleção permite pesquisar e paginar os agentes da conta.
+
+O frontend requer `GET /api/campaigns/:id/agents` e `POST /api/campaigns/:id/invites/preview`. O aceite envia `{ code, agent }` a `POST /api/campaigns/:id/join`; os dois projetos precisam acompanhar esse contrato. URLs antigas `/ficha/campaigns/:id` abrem a mesma tela organizada.
+
 ## Estrutura
 
 - `pages/`: entrada Next.js, estilos globais e acesso direto às telas.
@@ -42,6 +50,14 @@ Publique este repositório como um projeto Next.js separado. Alterar `BACKEND_UR
 Após iniciar os dois projetos, valide cadastro/login, edição de perfil, criação de agente/campanha e rolagem na mesa. Recarregue uma URL interna para conferir o acesso direto às telas.
 
 ## Dossiê de personagem
+
+### Proteção de edições
+
+Os formulários de objetos, habilidades, rituais e tipos de dinheiro e o dossiê enviam a revisão da versão que o usuário abriu. Quando outra aba salva primeiro, a API recusa a cópia antiga e o formulário mantém seu rascunho. Use **Comparar com versão salva**: campos alterados independentemente são reunidos; campos sobrepostos e listas exigem escolher qual valor manter. **Reaplicar alterações para revisar** preenche um novo rascunho, que ainda precisa ser salvo. A comparação não autoriza sobrescrever uma terceira alteração posterior.
+
+É possível baixar o rascunho no painel de conflito. Ao navegar com alterações pendentes, a interface pede confirmação; ao recarregar ou fechar a aba, usa o aviso nativo do navegador. O rascunho fica em memória, sem gravação automática no armazenamento do navegador; os avisos dependem do suporte do navegador e não substituem salvar ou baixar a cópia. Cancelar um conflito no dossiê pede confirmação antes de descartar o rascunho e carregar os dados salvos.
+
+A publicação deste frontend deve acompanhar o backend que exige `If-Match` em salvamentos/exclusões e retorna `revision`. O cliente HTTP nunca busca uma revisão nova para reenviar silenciosamente dados antigos.
 
 Agentes e ameaças exibem atributos, recursos, defesa e perícias em uma ficha responsiva. A interface reutiliza a paleta vinho, os destaques vermelhos e os estilos de painéis, botões e campos da página inicial. O proprietário pode personalizar a identificação, os valores e os bônus, ajustar vida e determinação e cadastrar ataques, habilidades, rituais e itens. Ao clicar em Personalização, os campos ficam editáveis na própria visualização do dossiê. O botão Salvar aparece à direita de Personalização e aplica o rascunho completo; Cancelar descarta as alterações. Novos registros e remoções feitos durante a personalização também aguardam esse salvamento. Fichas compartilhadas são somente leitura.
 

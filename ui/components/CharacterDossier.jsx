@@ -19,6 +19,8 @@ import DossierEntryAddition from './DossierEntryAddition.jsx';
 import AbilityFields from './AbilityFields.jsx';
 import AbilityValues from './AbilityValues.jsx';
 import { abilityFromForm, dossierAbility } from './ability.js';
+import EditConflict from './EditConflict.jsx';
+import UnsavedChanges, { useUnsavedChanges } from './UnsavedChanges.jsx';
 
 function Field({ label, value, onChange, type = 'text', min, max, step, required = false, disabled = false, readOnly = false }) {
   return <label className="dossier-field"><span>{label}</span><input type={type} value={value ?? ''}
@@ -93,6 +95,8 @@ function EntryForm({ tab, onAdd, onCancel, busy, editing, initial = {}, updating
 export default function CharacterDossier({ record, kind, canEdit }) {
   const navigate = useNavigate();
   const [savedData, setData] = useState(record.data);
+  const [savedRevision, setRevision] = useState(record.revision ?? 0);
+  const [conflict, setConflict] = useState(null);
   const [draft, setDraft] = useState(null);
   const editing = draft !== null;
   const data = draft?.data ?? savedData;
@@ -101,12 +105,14 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   const [entryIndex, setEntryIndex] = useState(null);
   const [moneyFormOpen, setMoneyFormOpen] = useState(false);
   const [promoneBets, setPromoneBets] = useState([]);
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  const busy = working || !!conflict;
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [expression, setExpression] = useState('1d20');
   const [result, setResult] = useState(null);
+  const guard = useUnsavedChanges(editing || adding || moneyFormOpen || !!conflict);
   const sheet = draft?.sheet ?? readDossier(data);
   const linkedIds = data.habilities['atained-objects'] || [];
   const linkedItems = useLinkedObjects(tab === 'inventory' ? linkedIds : []);
@@ -120,7 +126,8 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     setError('');
     setNotice('');
     try {
-      await api(`${kind}/${encodeURIComponent(record._id)}`, 'DELETE');
+      await api(`${kind}/${encodeURIComponent(record._id)}`, 'DELETE', undefined, { revision: savedRevision });
+      guard.allowNavigation();
       navigate('/arquivo/' + kind, { replace: true });
     } catch (failure) {
       if (failure instanceof Response) navigate('/');
@@ -133,9 +140,12 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   async function save(next) {
     setBusy(true); setError(''); setNotice('');
     try {
-      const saved = await api(`${kind}/${encodeURIComponent(record._id)}`, 'PUT', next);
-      setData(saved.data); setDraft(null); setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setNotice('Dossiê salvo.');
+      const saved = await api(`${kind}/${encodeURIComponent(record._id)}`, 'PUT', next, { revision: savedRevision });
+      setData(saved.data); setRevision(saved.revision); setConflict(null); setDraft(null); setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setNotice('Dossiê salvo.');
     } catch (failure) {
+      if (failure.status === 412) setConflict({ base: savedData, local: next });
+      // Immediate resource/inventory actions also become recoverable drafts on failure.
+      if (!editing) setDraft({ data: next, sheet: readDossier(next), pendingMoney: [] });
       setError(failure instanceof Response ? 'Sua sessão expirou. Entre novamente para salvar.' : failure.message);
     } finally { setBusy(false); }
   }
@@ -186,16 +196,30 @@ export default function CharacterDossier({ record, kind, canEdit }) {
         setBusy(true);
         const body = { character: record._id, kind, ...(change.remove ? {} : { amount: change.amount }) };
         if (change.creation) body.creation = change.creation;
-        const saved = await api(`money/${encodeURIComponent(change.id)}/balance`, change.remove ? 'DELETE' : 'PUT', body);
-        setData(saved.data); setNotice('Dinheiro do personagem salvo.');
+        const saved = await api(`money/${encodeURIComponent(change.id)}/balance`, change.remove ? 'DELETE' : 'PUT', body, { revision: savedRevision });
+        setData(saved.data); setRevision(saved.revision); setNotice('Dinheiro do personagem salvo.');
       }
       return true;
     } catch (failure) {
+      if (failure.status === 412) {
+        const next = withMoneyBalance(data, change);
+        const pendingMoney = change.creation ? [{ id: change.id, creation: change.creation, preview: change.preview }] : [];
+        setDraft({ data: next, sheet: readDossier(next), pendingMoney });
+        setConflict({ base: savedData, local: next });
+      }
       setError(failure instanceof Response ? 'Sua sessão expirou. Entre novamente para salvar.' : failure.message);
       return false;
     } finally { setBusy(false); }
   }
-  function cancelEditing() {
+  async function cancelEditing() {
+    if (conflict) {
+      if (!window.confirm('Descartar este rascunho e carregar a versão salva?')) return;
+      try {
+        const latest = await api(`${kind}/${encodeURIComponent(record._id)}`);
+        setData(latest.data); setRevision(latest.revision ?? 0);
+      } catch { setError('Não foi possível carregar a versão salva. Seu rascunho foi preservado.'); return; }
+    }
+    setConflict(null);
     setDraft(null); setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setError(''); setNotice('');
   }
   function submitCustomization(event) {
@@ -219,6 +243,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
   }
   function selectTab(next) {
     if (next === tab) return;
+    if ((adding || moneyFormOpen) && !window.confirm('Há uma entrada em edição. Descartar essa entrada e trocar de aba?')) return;
     setTab(next); setAdding(false); setMoneyFormOpen(false);
   }
   function roll(label, dice = '1d20', bonus = 0) {
@@ -229,6 +254,17 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     } catch (failure) { setError(failure.message); }
   }
   return <article className="character-dossier" aria-label={`Dossiê de ${identity.name}`}>
+    <UnsavedChanges blocker={guard.blocker} />
+    {conflict && <EditConflict path={`${kind}/${encodeURIComponent(record._id)}`} {...conflict} onResolve={(latest, merged) => {
+      const { promoneBets: recoveredBets, moneyCreations: recoveredCoins, ...recovered } = merged;
+      const pendingMoney = (draft?.pendingMoney ?? recoveredCoins ?? [])
+        .filter(({ id }) => recovered.habilities.money.includes(id));
+      setData(latest.data); setRevision(latest.revision ?? 0);
+      setDraft({ data: recovered, sheet: readDossier(recovered), pendingMoney });
+      if (recoveredBets) setPromoneBets(recoveredBets);
+      setConflict(null); setAdding(false); setMoneyFormOpen(false); setError('');
+      setNotice('Alterações reunidas. Revise a ficha e clique em Salvar.');
+    }} />}
     <div className="dossier-toolbar"><Link to={'/arquivo/' + kind}>← Arquivo de {kind === 'agents' ? 'agentes' : 'ameaças'}</Link>
       <div className="dossier-actions"><Link to="/arquivo/campaigns">Campanhas ↗</Link>
         {canEdit && <div className="dossier-customization-actions">
@@ -240,8 +276,8 @@ export default function CharacterDossier({ record, kind, canEdit }) {
             setDraft({ data: structuredClone(savedData), sheet: readDossier(savedData), pendingMoney: [] });
             setAdding(false); setMoneyFormOpen(false); setPromoneBets([]); setNotice(''); setError('');
           }}>Personalização</button>
-          {editing && <><button type="submit" form="dossier-customization" className="dossier-save" disabled={busy || adding || moneyFormOpen}>{busy ? 'Salvando…' : 'Salvar'}</button>
-            <button type="button" className="secondary" disabled={busy} onClick={cancelEditing}>Cancelar</button></>}
+          {editing && <><button type="submit" form="dossier-customization" className="dossier-save" disabled={busy || adding || moneyFormOpen}>{working ? 'Salvando…' : 'Salvar'}</button>
+            <button type="button" className="secondary" disabled={working} onClick={cancelEditing}>Cancelar</button></>}
         </div>}</div></div>
     {editing && <form id="dossier-customization" onSubmit={submitCustomization} /> }
     <div className="dossier-identity"><div className="dossier-avatar" aria-hidden="true">{identity.name.slice(0, 1)}</div>

@@ -8,7 +8,7 @@ export default function MoneyDetail({ record }) {
   async function remove() {
     if (!window.confirm(`Excluir o tipo de dinheiro “${record.data.name || 'Sem nome'}”?`)) return;
     setBusy(true); setError('');
-    try { await api('money/' + encodeURIComponent(record._id), 'DELETE'); navigate('/arquivo/homebrews?category=money'); }
+    try { await api('money/' + encodeURIComponent(record._id), 'DELETE', undefined, { revision: record.revision ?? 0 }); navigate('/arquivo/homebrews?category=money'); }
     catch (failure) { if (failure instanceof Response) navigate('/'); else setError(failure.message); }
     finally { setBusy(false); }
   }

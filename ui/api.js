@@ -1,12 +1,20 @@
 import { redirect } from "react-router";
 
-export async function api(path, method = "GET", body) {
+export class ApiError extends Error {
+  constructor(message, status, code) { super(message); this.name = 'ApiError'; this.status = status; this.code = code; }
+}
+
+export async function api(path, method = "GET", body, { revision } = {}) {
   const token = sessionStorage.getItem("torres.session");
   const publicRoute = ["auth/login", "auth/register"].includes(path);
   if (!publicRoute && !token) throw redirect("/");
   const headers = {};
   if (token && !publicRoute) headers.Authorization = "Bearer " + token;
   if (body) headers["Content-Type"] = "application/json";
+  if (revision !== undefined) {
+    if (!Number.isSafeInteger(revision) || revision < 0) throw new Error('Versão de edição inválida.');
+    headers['If-Match'] = `"${revision}"`;
+  }
   const response = await fetch("/api/" + path, {
     method,
     headers,
@@ -19,7 +27,7 @@ export async function api(path, method = "GET", body) {
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null)
-    throw new Error(data?.error || "Não foi possível consultar a API.");
+    throw new ApiError(data?.error || "Não foi possível consultar a API.", response.status, data?.code);
   return data;
 }
 export const catalogs = {
