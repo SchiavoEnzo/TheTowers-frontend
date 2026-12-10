@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Form, Link, useActionData, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { Form, Link, redirect, useActionData, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import { api, recordName } from '../api';
 import template from '../../examples/agent.json';
 import CampaignAgentPicker from '../components/CampaignAgentPicker.jsx';
@@ -14,6 +14,7 @@ export async function loader({ params }) {
     api(path), api(path + '/rolls'), api('profile'), api(path + '/agents'),
   ]);
   const canManage = campaign.owner === profile._id;
+  if (campaign.architect) return redirect('/architect/' + params.id);
   const members = canManage ? await api(path + '/members') : [];
   return { campaign, rolls, agents, profile, canManage, members };
 }

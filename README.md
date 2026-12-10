@@ -28,6 +28,16 @@ Em **Convidados**, o mestre gera e copia um link válido por 24 horas. Gerar out
 
 O frontend requer `GET /api/campaigns/:id/agents` e `POST /api/campaigns/:id/invites/preview`. O aceite envia `{ code, agent }` a `POST /api/campaigns/:id/join`; os dois projetos precisam acompanhar esse contrato. URLs antigas `/ficha/campaigns/:id` abrem a mesma tela organizada.
 
+## The Architect
+
+A Central possui a entrada **The Architect** (`/architect`). Selecione um agente próprio, defina modalidade, ambientação, dificuldade e orçamento e crie uma sala. O cânone começa vazio. A sala (`/architect/:id`) reúne narrativa, jogadores, ficha de jogo, inventário, missões, NPCs, dados, rodadas e chat. O administrador gera convites, gerencia participantes, pausa/retoma gerações, recupera rodadas/snapshots e acompanha o consumo. As fichas de jogo são independentes das fichas originais.
+
+O chat não chama a IA e preserva o rascunho durante as atualizações de cinco segundos. Modos síncronos reúnem as ações numa única resolução coletiva; o modo assíncrono confirma os acontecimentos pela ordem do servidor. Histórico e chat continuam disponíveis quando a geração está pausada ou limitada. Textos recebidos são exibidos como texto React, sem interpretar HTML.
+
+A página de conexão mantém OAuth desativado enquanto o backend não possuir aprovação e configuração oficiais. O login do TheTowers continua independente. Percentuais de franquia são medições manuais, identificadas como tais, com link para as configurações oficiais do ChatGPT. Nenhuma chave ou token OpenAI pertence ao frontend.
+
+O backend deve disponibilizar `/api/architect` e as extensões dos convites existentes; use o mesmo branch da funcionalidade nos dois projetos. A documentação completa está em `TheTowers/docs/the-architect.md` no repositório backend. Execute `npm test` e `npm run build` para validar esta interface. Nenhum deploy é feito por esses comandos.
+
 ## Estrutura
 
 - `pages/`: entrada Next.js, estilos globais e acesso direto às telas.
