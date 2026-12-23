@@ -4,7 +4,7 @@ import { api, recordName } from '../api';
 import template from '../../examples/agent.json';
 import CampaignAgentPicker from '../components/CampaignAgentPicker.jsx';
 import { campaignDate, campaignTab, invitationPath } from '../components/campaign.js';
-import { attributes, naturals, skills } from '../components/character.js';
+import { attributes, naturals, skills, d20Description } from '../components/character.js';
 
 const skillNames = Object.fromEntries([...attributes, ...naturals, ...skills].map(([key, label]) => [key, label]));
 
@@ -140,12 +140,13 @@ function CampaignRolls({ agents, rolls, canManage, profile, busy }) {
           {(group === 'attack' ? ['fight', 'acuracy'] : Object.keys(template.habilities[group])).map((key) =>
             <option key={key} value={group + '.' + key}>{skillNames[key] || key}</option>)}
         </optgroup>)}</select></label>
-      <button name="intent" value="roll" disabled={busy}>Rolar 1d20</button>
+      <p>Atributos principais usam um d20 por ponto e ficam com o maior resultado. Naturais, perícias e ataques usam 1d20 + bônus.</p>
+      <button name="intent" value="roll" disabled={busy}>Rolar dados</button>
     </Form> : <p>Vincule um agente seu à campanha para fazer rolagens.</p>}
     <h2>Histórico</h2>{!rolls.length && <p>Nenhuma rolagem registrada.</p>}
     <ol className="campaign-rolls">{rolls.map((roll) => <li key={roll._id}>
       <div><strong>{skillNames[roll.key] || roll.key}</strong><span>{names.get(roll.agent) || 'Agente desvinculado'}</span></div>
-      <p>Dado {roll.die} + bônus {roll.bonus} = <strong>{roll.total}</strong></p>
+      <p>{d20Description(roll)} = <strong>{roll.total}</strong></p>
     </li>)}</ol>
   </section>;
 }

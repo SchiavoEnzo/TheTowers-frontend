@@ -4,6 +4,7 @@ import { api } from '../api';
 import ArchitectSettings, { RequestKey } from '../components/ArchitectSettings.jsx';
 import { mergeEvents, modeNames, roundNames, settingsFromForm, skillNames } from '../components/architect.js';
 import { campaignDate, invitationPath } from '../components/campaign.js';
+import { d20Description } from '../components/character.js';
 
 export const loader = ({ params }) => api('architect/' + encodeURIComponent(params.id));
 export async function action({ params, request }) {
@@ -67,8 +68,11 @@ function PlayerAction({ game, character, busy }) {
       <option value="narrative">Decisão narrativa</option><option value="check">Teste de habilidade</option><option value="attack">Atacar NPC</option>
       <option value="defend">Defender</option><option value="item">Usar objeto</option><option value="ability">Usar habilidade</option><option value="rest">Descansar fora de combate</option>
     </select></label>
-    {['check', 'attack', 'ability'].includes(kind) && <label>Perícia<select name="skill" required defaultValue={pending?.skill || 'fight'}>
-      {Object.keys(character.skills).filter((key) => kind !== 'attack' || ['fight', 'acuracy'].includes(key)).map((key) => <option key={key} value={key}>{skillNames[key] || key}</option>)}
+    {['check', 'attack', 'ability'].includes(kind) && <label>{kind === 'check' ? 'Atributo ou perícia' : 'Perícia'}<select name="skill" required defaultValue={pending?.skill || 'fight'}>
+      {(kind === 'check' ? [['Atributos principais', character.attributes], ['Naturais', character.naturals], ['Perícias', character.skills]]
+        : [['Perícias', character.skills]]).map(([label, values]) => <optgroup key={label} label={label}>
+          {Object.keys(values ?? {}).filter((key) => kind !== 'attack' || ['fight', 'acuracy'].includes(key)).map((key) => <option key={key} value={key}>{skillNames[key] || key}</option>)}
+        </optgroup>)}
     </select></label>}
     {['attack', 'item', 'ability'].includes(kind) && <label>Alvo ou recurso<select name="target" required defaultValue="">
       <option value="">Selecione</option>{targets.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
@@ -85,7 +89,7 @@ function NarrativeEvent({ event, names }) {
     <p>{event.narration || event.text}</p>
     {event.npcDialogues?.map((dialogue, i) => <blockquote key={i}><strong>{dialogue.name}</strong><p>{dialogue.text}</p></blockquote>)}
     {event.outcomes?.map((outcome, i) => <p key={i} className="architect-dice">
-      {outcome.check ? `${skillNames[outcome.check.skill] || outcome.check.skill}: d20 ${outcome.check.die} + ${outcome.check.bonus} = ${outcome.check.total} / dificuldade ${outcome.check.difficulty} · ${outcome.check.success ? 'sucesso' : 'falha'}`
+      {outcome.check ? `${skillNames[outcome.check.skill] || outcome.check.skill}: ${d20Description(outcome.check)} = ${outcome.check.total} / dificuldade ${outcome.check.difficulty} · ${outcome.check.success ? 'sucesso' : 'falha'}`
         : outcome.kind === 'npc_attack' ? `Ataque de NPC: d20 ${outcome.die} · dano ${outcome.damage}` : `${names.get(outcome.user) || 'Agente'}: ${outcome.text}`}
       {outcome.damage !== undefined && outcome.check ? ` · dano ${outcome.damage}` : ''}{outcome.rewardXp ? ` · +${outcome.rewardXp} XP ao grupo` : ''}
     </p>)}

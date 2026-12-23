@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
 import {
   attributes, naturals, resources, derivedResources, existenceLimit, calculatedMaximum, armorReductionLabel,
-  skills, skillLabels, tabs, readDossier, withDossier, rollDice,
+  skills, skillLabels, tabs, readDossier, withDossier, rollDice, rollAttribute,
 } from './character.js';
 import RitualFields, { RitualValues } from './RitualFields';
 import { ritualFromForm } from './ritual.js';
@@ -246,9 +246,9 @@ export default function CharacterDossier({ record, kind, canEdit }) {
     if ((adding || moneyFormOpen) && !window.confirm('Há uma entrada em edição. Descartar essa entrada e trocar de aba?')) return;
     setTab(next); setAdding(false); setMoneyFormOpen(false);
   }
-  function roll(label, dice = '1d20', bonus = 0) {
+  function roll(label, dice = '1d20', bonus = 0, attribute) {
     try {
-      const rolled = rollDice(dice);
+      const rolled = attribute === undefined ? rollDice(dice) : rollAttribute(attribute);
       setResult({ label, ...rolled, bonus: rolled.bonus + bonus, total: rolled.total + bonus });
       setError('');
     } catch (failure) { setError(failure.message); }
@@ -328,12 +328,13 @@ export default function CharacterDossier({ record, kind, canEdit }) {
                       habilities: { ...previous.data.habilities, [group]: { ...previous.data.habilities[group], [key]: value } } } }))} />
                   <b>{abbr}</b></div>
                 : <button type="button" className={`sigil-node sigil-${group}-${index}`}
-                  key={key} title={`${label} · ${category}`} aria-label={`${label} (${category}): ${data.habilities[group][key]}. Rolar 1d20 com bônus ${data.habilities[group][key]}`}
-                  onClick={() => roll(label, '1d20', data.habilities[group][key])}>
+                  key={key} title={`${label} · ${category}`} aria-label={`${label} (${category}): ${data.habilities[group][key]}. ${group === 'main' ? `Rolar ${Math.max(1, data.habilities[group][key])}d20 e usar o maior resultado` : `Rolar 1d20 com bônus ${data.habilities[group][key]}`}`}
+                  onClick={() => group === 'main' ? roll(label, '1d20', 0, data.habilities[group][key]) : roll(label, '1d20', data.habilities[group][key])}>
                   <strong>{data.habilities[group][key]}</strong><span>{label}</span><b>{abbr}</b>
                 </button>))}
           </div>
           <p className="sigil-caption"><span>Externas · Principais</span><span>Internas · Naturais</span></p>
+          <p className="dossier-hint">Atributos principais: um d20 por ponto, usando o maior resultado (mínimo de um dado). Naturais e perícias mantêm 1d20 + bônus.</p>
           <div className="dossier-metrics">{[['level', 'Nível', data.atributes.level], ['nex', 'NEX', sheet.nex], ['perTurn', 'PD / turno', sheet.perTurn], ['movement', 'Deslocamento', sheet.movement]].map(([key, label, value]) =>
             <div key={key}>{editing ? <Field label={label} value={value} type={key === 'movement' ? 'text' : 'number'} required={key !== 'movement'}
               min={key === 'nex' ? 0 : key === 'level' ? 1 : undefined} max={key === 'nex' ? 100 : undefined}
@@ -407,7 +408,7 @@ export default function CharacterDossier({ record, kind, canEdit }) {
           <form className="dossier-dice" onSubmit={(event) => { event.preventDefault(); roll(expression, expression); }}>
             <label htmlFor="dice-expression">Rolar dados</label><div><input id="dice-expression" value={expression} maxLength={30} onChange={(event) => setExpression(event.target.value)} required placeholder="2d6+3" />
               <button aria-label="Rolar dados" title="Rolar dados">◇</button></div></form>
-          <div className="dossier-roll" aria-live="polite">{result ? <><span>{result.label}</span><strong>{result.total}</strong><small>Dados: {result.dice.join(', ')} · bônus: {result.bonus}</small></> : <span>Seu próximo teste começa aqui.</span>}</div>
+          <div className="dossier-roll" aria-live="polite">{result ? <><span>{result.label}</span><strong>{result.total}</strong><small>Dados: {result.dice.join(', ')} · {result.selection === 'highest' ? 'maior resultado' : `bônus: ${result.bonus}`}</small></> : <span>Seu próximo teste começa aqui.</span>}</div>
           <p className="dossier-hint">Rolagens locais, sem registro na campanha. Use a mesa para registrar testes.</p>
           <div role="tabpanel" id="dossier-tab-panel" aria-labelledby={'tab-' + tab}>
             {tab === 'description' ? <div className="dossier-description">

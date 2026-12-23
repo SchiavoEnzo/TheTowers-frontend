@@ -122,6 +122,20 @@ export function withDossier(data, sheet) {
   return copy;
 }
 
+export function rollAttribute(value, random = Math.random) {
+  if (!Number.isFinite(value) || !Number.isInteger(value) || value > 50)
+    throw new Error('Atributos usam pontos inteiros e no máximo 50d20 por teste.');
+  const rolled = rollDice(`${Math.max(1, value)}d20`, random);
+  return { ...rolled, total: Math.max(...rolled.dice), selection: 'highest' };
+}
+
+export function d20Description(roll) {
+  const dice = roll.dice ?? [roll.die];
+  return roll.selection === 'highest'
+    ? `${dice.length}d20 [${dice.join(', ')}] · maior resultado: ${roll.die}`
+    : `1d20 ${roll.die} + bônus ${roll.bonus}`;
+}
+
 export function rollDice(expression, random = Math.random) {
   const match = /^(\d{1,2})d(\d{1,4})([+-]\d{1,4})?$/i.exec(expression.replace(/\s/g, ''));
   if (!match) throw new Error('Use dados como 1d20, 2d6 ou 2d6+3.');

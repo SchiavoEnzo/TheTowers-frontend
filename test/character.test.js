@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { attributes, naturals, resources, readDossier, withDossier, rollDice, armorDamageReduction, armorReductionLabel } from '../ui/components/character.js';
+import { attributes, naturals, resources, readDossier, withDossier, rollDice, rollAttribute, d20Description, armorDamageReduction, armorReductionLabel } from '../ui/components/character.js';
 
 const agent = JSON.parse(readFileSync(new URL('../examples/agent.json', import.meta.url)));
 
@@ -96,4 +96,21 @@ test('dice support modifiers and reject unbounded or invalid expressions', () =>
   assert.equal(rollDice('1d20-2', () => 0.999).total, 18);
   for (const expression of ['0d20', '51d20', '2d1001', '1d1', 'Infinity', '1d20+alert(1)'])
     assert.throws(() => rollDice(expression));
+});
+
+test('atributos usam um d20 por ponto e o maior, sem somar pontos nem faces', () => {
+  const faces = [3, 19, 8];
+  const result = rollAttribute(3, () => (faces.shift() - 1) / 20);
+  assert.deepEqual(result, { dice: [3, 19, 8], bonus: 0, total: 19, selection: 'highest' });
+  assert.equal(faces.length, 0);
+  assert.equal(rollAttribute(2, () => 0.5).dice.length, 2);
+  for (const value of [0, -2]) assert.equal(rollAttribute(value, () => 0).total, 1);
+  for (const value of [NaN, Infinity, 1.5, 51]) assert.throws(() => rollAttribute(value));
+  assert.equal(rollDice('1d20+5', () => 0.5).total, 16);
+});
+
+test('histórico distingue o maior dado e mantém leitura de rolagens antigas', () => {
+  assert.equal(d20Description({ dice: [3, 19, 8], die: 19, bonus: 0, selection: 'highest' }),
+    '3d20 [3, 19, 8] · maior resultado: 19');
+  assert.equal(d20Description({ die: 12, bonus: 5 }), '1d20 12 + bônus 5');
 });
