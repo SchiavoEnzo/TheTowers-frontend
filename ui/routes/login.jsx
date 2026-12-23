@@ -1,10 +1,11 @@
 import React from "react";
-import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { Form, redirect, useActionData, useLoaderData, useNavigation } from "react-router";
 import { api } from "../api";
 import { pendingInvitation } from '../components/campaign.js';
+import { beginSession, readSession, sessionExpired } from '../session.js';
 export function loader() {
-  if (sessionStorage.getItem("torres.session")) throw redirect(pendingInvitation() || "/central");
-  return null;
+  if (readSession()) throw redirect(pendingInvitation() || "/central");
+  return { expired: sessionExpired() };
 }
 export async function action({ request }) {
   const { email, password, mode } = Object.fromEntries(
@@ -14,13 +15,14 @@ export async function action({ request }) {
     if (mode === "register")
       await api("auth/register", "POST", { email, password });
     const { token } = await api("auth/login", "POST", { email, password });
-    sessionStorage.setItem("torres.session", token);
+    beginSession(token);
   } catch (e) {
     return e.message;
   }
   return redirect(pendingInvitation() || "/central");
 }
 export default function Login() {
+  const { expired } = useLoaderData();
   const error = useActionData(),
     busy = useNavigation().state !== "idle";
   return (
@@ -28,6 +30,7 @@ export default function Login() {
       <small>PROTOCOLO 01　/　IDENTIFICAÇÃO</small>
       <h1>The Towers</h1>
       <p>Entre para consultar suas fichas e preparar a próxima sessão.</p>
+      {expired && <p role="status">Sua sessão expirou. Entre novamente.</p>}
       <Form method="post">
         <label>
           E-mail
