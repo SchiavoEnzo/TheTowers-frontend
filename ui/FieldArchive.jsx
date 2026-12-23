@@ -15,6 +15,8 @@ import * as ability from "./routes/ability-form";
 import * as joinCampaign from './routes/join-campaign.jsx';
 import * as architect from './routes/architect.jsx';
 import * as architectRoom from './routes/architect-room.jsx';
+import * as aria from './routes/aria.jsx';
+import * as ariaEntity from './routes/aria-entity.jsx';
 
 function Layout() {
   return <div lang="pt-BR"><header><Link to="/central"><img src="/towers-icon.svg" width="32" height="32" alt="" />THE TOWERS</Link><span>ARQUIVO DE CAMPO</span></header><main><Outlet /></main></div>;
@@ -25,8 +27,8 @@ function ErrorView() {
   return <main><h1>Acesso interrompido</h1><p role="alert">{error.message || error.statusText || "Página indisponível."}</p><Link to="/central">Voltar à central</Link></main>;
 }
 
-function screen(path, { default: Component, loader, action }) {
-  return { path, Component, loader, action };
+function screen(path, { default: Component, loader, action, shouldRevalidate }) {
+  return { path, Component, loader, action, shouldRevalidate };
 }
 
 const router = createBrowserRouter([{
@@ -38,6 +40,7 @@ const router = createBrowserRouter([{
     screen("/arquivo/:kind", catalog), screen("/campanhas/nova", campaign),
     screen('/campanhas/:id/entrar', joinCampaign),
     screen('/architect', architect), screen('/architect/:id', architectRoom),
+    screen('/aria', aria), screen('/aria/entidades/:id', ariaEntity), screen('/aria/documentos/:id', ariaEntity),
     screen("/mesa/:id", table), screen("/agentes/novo", agent),
     screen("/ficha/:kind/:id", detail),
     screen("/rituais/novo", ritual), screen("/rituais/:id/editar", ritual),
