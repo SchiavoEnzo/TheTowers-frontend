@@ -103,6 +103,6 @@ A aba **Rituais** das fichas de agentes e ameaças também permite adicionar, ed
 
 Dados base e dados finais máximos são quantidades inteiras não negativas, como `2` e `6`, e o máximo final não pode ficar abaixo da base. Esses campos registram os limites do ritual; não executam rolagens automaticamente. Execute `npm test` para validar a leitura de rituais antigos, os formulários e a preservação dos dados nas fichas.
 
-### Inatividade da sessão
+### Validade da sessão
 
-Após 15 minutos sem interação, a sessão é encerrada e a tela de entrada solicita novo login. Cliques, digitação, movimento do ponteiro e rolagem por gesto renovam a atividade; consultas automáticas, polling e autosave não a renovam. O navegador limita os sinais de atividade a um a cada 30 segundos e respeita a expiração confirmada pelo servidor, inclusive ao retomar abas suspensas.
+A sessão permanece válida por 24 horas desde o login, sem temporizador de inatividade ou sinais periódicos de atividade. O logout manual continua disponível; uma sessão inválida ou vencida no servidor exige novo login. O navegador descarta os metadados antigos de inatividade ao carregar a correção.
