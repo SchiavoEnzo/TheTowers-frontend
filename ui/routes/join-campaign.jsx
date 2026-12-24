@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, redirect, useActionData, useLocation, useNavigate, useNavigation, useParams } from 'react-router';
 import { api } from '../api';
-import { readSession } from '../session.js';
 import CampaignAgentPicker from '../components/CampaignAgentPicker.jsx';
 import { campaignDate, clearInvitation, invitationPath, pendingInvitation, rememberInvitation } from '../components/campaign.js';
 
@@ -27,7 +26,7 @@ export default function JoinCampaign() {
       return;
     }
     rememberInvitation(path);
-    if (!readSession()) { navigate('/', { replace: true }); return; }
+    if (!sessionStorage.getItem('torres.session')) { navigate('/', { replace: true }); return; }
     api(`campaigns/${id}/invites/preview`, 'POST', { code }).then((invite) => {
       if (active) setPreview({ ...invite, code });
     }).catch((failure) => {

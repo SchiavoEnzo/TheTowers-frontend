@@ -13,10 +13,8 @@ import * as object from "./routes/object-form";
 import * as money from "./routes/money-form";
 import * as ability from "./routes/ability-form";
 import * as joinCampaign from './routes/join-campaign.jsx';
-import { useSessionIdle } from './useSessionIdle.js';
 
 function Layout() {
-  useSessionIdle();
   return <div lang="pt-BR"><header><Link to="/central"><img src="/towers-icon.svg" width="32" height="32" alt="" />THE TOWERS</Link><span>ARQUIVO DE CAMPO</span></header><main><Outlet /></main></div>;
 }
 

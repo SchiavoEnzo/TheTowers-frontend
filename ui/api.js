@@ -1,13 +1,12 @@
 import { redirect } from "react-router";
-import { endSession, readSession } from './session.js';
 
 export class ApiError extends Error {
   constructor(message, status, code) { super(message); this.name = 'ApiError'; this.status = status; this.code = code; }
 }
 
 export async function api(path, method = "GET", body, { revision } = {}) {
+  const token = sessionStorage.getItem("torres.session");
   const publicRoute = ["auth/login", "auth/register"].includes(path);
-  const token = publicRoute ? null : readSession();
   if (!publicRoute && !token) throw redirect("/");
   const headers = {};
   if (token && !publicRoute) headers.Authorization = "Bearer " + token;
@@ -22,7 +21,7 @@ export async function api(path, method = "GET", body, { revision } = {}) {
     body: body && JSON.stringify(body),
   });
   if (!publicRoute && response.status === 401) {
-    endSession(token, true);
+    sessionStorage.removeItem("torres.session");
     throw redirect("/");
   }
   if (response.status === 204) return null;

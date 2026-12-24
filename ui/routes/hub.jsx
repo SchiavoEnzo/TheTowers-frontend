@@ -1,11 +1,10 @@
 import React from "react";
 import { Form, Link, redirect, useLoaderData } from "react-router";
 import { api, catalogs } from "../api";
-import { endSession } from '../session.js';
 export const loader = () => api("profile");
 export async function action() {
   await api("auth/logout", "POST");
-  endSession();
+  sessionStorage.removeItem("torres.session");
   return redirect("/");
 }
 export default function Hub() {
