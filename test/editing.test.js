@@ -35,7 +35,8 @@ test('exclusão e edição concorrentes de um campo não são resolvidas silenci
 test('cliente envia a versão explicitamente e expõe conflito sem buscar ou reenviar automaticamente', async () => {
   const previousFetch = globalThis.fetch, previousStorage = globalThis.sessionStorage;
   const requests = [];
-  globalThis.sessionStorage = { getItem() { return 'token-de-teste'; } };
+  const values = new Map([['torres.session', 'token-de-teste']]);
+  globalThis.sessionStorage = { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: (k) => values.delete(k) };
   globalThis.fetch = async (url, options) => {
     requests.push({ url, options });
     return new Response(JSON.stringify({ error: 'Registro alterado', code: 'REVISION_CONFLICT' }), { status: 412 });

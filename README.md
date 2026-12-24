@@ -102,3 +102,7 @@ Em **Homebrew**, filtre a categoria **Rituais** e use **Criar ritual**. O formul
 A aba **Rituais** das fichas de agentes e ameaças também permite adicionar, editar e remover entradas com todos esses campos. Fora da Personalização, a alteração é salva imediatamente; durante a Personalização, use **Aplicar alterações** no ritual e depois **Salvar** na ficha. Cancelar a Personalização descarta o rascunho. Fichas compartilhadas continuam somente leitura. Rituais já existentes podem ser abertos e complementados sem migração.
 
 Dados base e dados finais máximos são quantidades inteiras não negativas, como `2` e `6`, e o máximo final não pode ficar abaixo da base. Esses campos registram os limites do ritual; não executam rolagens automaticamente. Execute `npm test` para validar a leitura de rituais antigos, os formulários e a preservação dos dados nas fichas.
+
+### Inatividade da sessão
+
+Após 15 minutos sem interação, a sessão é encerrada e a tela de entrada solicita novo login. Cliques, digitação, movimento do ponteiro e rolagem por gesto renovam a atividade; consultas automáticas, polling e autosave não a renovam. O navegador limita os sinais de atividade a um a cada 30 segundos e respeita a expiração confirmada pelo servidor, inclusive ao retomar abas suspensas.

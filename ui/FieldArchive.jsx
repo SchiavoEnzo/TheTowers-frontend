@@ -1,3 +1,4 @@
+import { useSessionIdle } from "./useSessionIdle.js";
 import { createBrowserRouter, Link, Outlet, useRouteError } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import * as login from "./routes/login";
@@ -19,10 +20,12 @@ import * as aria from './routes/aria.jsx';
 import * as ariaEntity from './routes/aria-entity.jsx';
 
 function Layout() {
+  useSessionIdle();
   return <div lang="pt-BR"><header><Link to="/central"><img src="/towers-icon.svg" width="32" height="32" alt="" />THE TOWERS</Link><span>ARQUIVO DE CAMPO</span></header><main><Outlet /></main></div>;
 }
 
 function ErrorView() {
+  useSessionIdle();
   const error = useRouteError();
   return <main><h1>Acesso interrompido</h1><p role="alert">{error.message || error.statusText || "Página indisponível."}</p><Link to="/central">Voltar à central</Link></main>;
 }

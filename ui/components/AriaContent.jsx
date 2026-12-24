@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { sessionFetch } from '../api.js';
 import { Link } from 'react-router';
 
 export function PrivateDownload({ id, revisionId }) {
@@ -7,7 +8,7 @@ export function PrivateDownload({ id, revisionId }) {
     setBusy(true); setError('');
     try {
       const query = new URLSearchParams({ variant: 'original', ...(revisionId ? { revisionId } : {}) });
-      const response = await fetch(`/api/aria/media/${encodeURIComponent(id)}/file?${query}`, { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('torres.session') }, cache: 'no-store' });
+      const response = await sessionFetch(`/api/aria/media/${encodeURIComponent(id)}/file?${query}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Arquivo original indisponível.');
       const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement('a');
       link.href = url; link.download = 'aria-original.' + ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[blob.type] || 'bin'); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -21,7 +22,7 @@ export function PrivateImage({ id, revisionId, thumbnail = false, alt = '', capt
     const controller = new AbortController(); let localUrl;
     setUrl(null); setError('');
     const query = new URLSearchParams({ variant: thumbnail ? 'thumbnail' : 'image', ...(revisionId ? { revisionId } : {}) });
-    fetch(`/api/aria/media/${encodeURIComponent(id)}/file?${query}`, { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('torres.session') }, signal: controller.signal, cache: 'no-store' })
+    sessionFetch(`/api/aria/media/${encodeURIComponent(id)}/file?${query}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (res) => { if (!res.ok) throw new Error('Imagem indisponível.'); return res.blob(); })
       .then((blob) => { if (controller.signal.aborted) return; localUrl = URL.createObjectURL(blob); setUrl(localUrl); })
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message); });

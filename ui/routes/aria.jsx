@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
-import { api } from '../api';
+import { api, sessionFetch } from '../api';
 import AriaEditor from '../components/AriaEditor.jsx';
 import { PrivateImage, PrivateDownload } from '../components/AriaContent.jsx';
 import { kindNames, canonNames } from '../components/aria.js';
@@ -42,7 +42,7 @@ export default function AriaArchive() {
     setBusy(true); setError('');
     try {
       const current = await api('aria/media/' + row._id);
-      const response = await fetch('/api/aria-upload?id=' + row._id, { method: 'POST', headers: { Authorization: 'Bearer ' + sessionStorage.getItem('torres.session'), 'If-Match': `"${current.revision}"`, 'Content-Type': file.type || 'application/octet-stream' }, body: file });
+      const response = await sessionFetch('/api/aria-upload?id=' + row._id, { method: 'POST', headers: { 'If-Match': `"${current.revision}"`, 'Content-Type': file.type || 'application/octet-stream' }, body: file });
       const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Falha ao enviar imagem.');
       await refresh();
     } catch (e) { report(e); } finally { setBusy(false); }
