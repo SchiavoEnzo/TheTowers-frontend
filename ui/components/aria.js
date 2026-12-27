@@ -11,7 +11,7 @@ export function moveBlock(blocks, index, direction) {
   if (index < 0 || index >= blocks.length || target < 0 || target >= blocks.length) return blocks;
   const next = [...blocks]; [next[index], next[target]] = [next[target], next[index]]; return next;
 }
-export const blankEntity = () => ({ kind: 'article', title: '', subtitle: '', summary: '', aliases: [], category: '', parentId: null, worldId: null, coverId: null, recordRef: null, realAuthor: '', fictionalAuthor: '', institutionId: null, fictionalDate: '', perspective: 'objective' });
+export const blankEntity = () => ({ kind: 'article', title: '', subtitle: '', summary: '', aliases: [], category: '', parentId: null, worldId: null, coverId: null, recordRef: null, realAuthor: '', fictionalAuthor: '', institutionId: null, fictionalCreationDate: '', fictionalDate: '', perspective: 'objective' });
 export function toRichDoc(content = []) {
   const paragraphs = [{ type: 'paragraph', content: [] }];
   for (const span of content) {
