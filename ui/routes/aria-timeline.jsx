@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import { api } from '../api.js';
 import AriaChronogram from '../components/AriaChronogram.jsx';
-import { chronologicalGroups, dateRange } from '../components/chronology.js';
+import { dateRange } from '../components/chronology.js';
 
 export async function loader() {
   await api('aria/bootstrap');
@@ -16,7 +16,7 @@ export default function AriaTimeline() {
   const initial = useLoaderData(), [page, setPage] = useState(initial.page), [kinds, setKinds] = useState(['period', 'event']), [worldId, setWorldId] = useState('');
   const [applied, setApplied] = useState({ kinds: ['period', 'event'], worldId: '' }), [view, setView] = useState('line'), [zoom, setZoom] = useState(1), [selected, setSelected] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const detail = useRef(null);
-  const groups = chronologicalGroups(page.items, initial.worlds);
+  const placed = page.items.filter((row) => row.timeline.hasDate), unplaced = page.items.filter((row) => !row.timeline.hasDate);
   function select(row) { setSelected(row); if (window.matchMedia('(max-width: 800px)').matches) requestAnimationFrame(() => detail.current?.scrollIntoView({ block: 'nearest' })); }
   async function load(more = false) {
     if (busy) return;
@@ -39,18 +39,15 @@ export default function AriaTimeline() {
     <div className="aria-actions" aria-label="Visualização da cronologia"><button type="button" aria-pressed={view === 'line'} onClick={() => setView('line')}>Linha</button><button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Lista</button>
       {view === 'line' && <><button type="button" disabled={zoom <= .75} onClick={() => setZoom((v) => Math.max(.75, v - .25))} aria-label="Reduzir escala">−</button><output aria-label="Escala da cronologia">{Math.round(zoom * 100)}%</output><button type="button" disabled={zoom >= 3} onClick={() => setZoom((v) => Math.min(3, v + .25))} aria-label="Ampliar escala">+</button></>}
     </div>
-    <p className="aria-time-legend">↔ Período ou intervalo · ◆ Acontecimento · Setas indicam limites em aberto. “Hoje” representa o presente narrativo.</p>
+    <p className="aria-time-legend">Uma linha, uma escala de anos. Faixas representam períodos; pontos representam acontecimentos no mesmo eixo. Setas indicam limites em aberto. “Hoje” representa o presente narrativo.</p>
     <p role="status">{page.items.length} de {page.total} registros · {page.undatedCount} sem posição cronológica definida</p>
     {!!page.pendingCount && <p>Algumas datas ainda aguardam organização na cronologia.</p>}
-    <div className="aria-timeline-layout"><div className="aria-time-main">{groups.map((group) => {
-      const placed = group.items.filter((row) => row.timeline.hasDate), unplaced = group.items.filter((row) => !row.timeline.hasDate);
-      return <section key={group.id}><h2>{group.title}</h2>
+    <div className="aria-timeline-layout"><div className="aria-time-main">
         {view === 'line' && placed.length > 0 ? <AriaChronogram items={placed} zoom={zoom} selected={selected?._id} onSelect={select} /> : <ol className="aria-time-list">{placed.map((row) => <li key={row._id}><small>{row.data.kind === 'period' ? 'Período histórico' : 'Acontecimento'} · {dateRange(row)}</small><button type="button" onClick={() => select(row)} aria-pressed={selected?._id === row._id}>{row.data.title}</button></li>)}</ol>}
         {unplaced.length > 0 && <section className="aria-time-undated"><h3>Sem posição cronológica definida</h3><p>Estes registros preservam suas datas textuais e aguardam informação suficiente para posicionamento.</p><ul>{unplaced.map((row) => <li key={row._id}><button type="button" onClick={() => select(row)}>{row.data.title}</button><span>{dateRange(row)}</span></li>)}</ul></section>}
-      </section>;
-    })}{!page.items.length && <p>Nenhum período ou acontecimento nesta seleção.</p>}
+    {!page.items.length && <p>Nenhum período ou acontecimento nesta seleção.</p>}
     {page.nextCursor && <button type="button" disabled={busy} onClick={() => load(true)}>Carregar mais história</button>}</div>
-      <aside ref={detail} className="aria-time-detail" aria-label="Detalhes do registro selecionado" aria-live="polite">{selected ? <><small>{selected.data.kind === 'period' ? 'Período histórico' : 'Acontecimento'}</small><h2>{selected.data.title}</h2><p className="aria-time-dates">{dateRange(selected)}</p><p>{selected.data.summary || 'Este registro aguarda uma descrição do autor.'}</p><Link to={'/aria/entidades/' + selected._id}>Ler no arquivo →</Link></> : <><h2>Um ponto na história</h2><p>Selecione um período ou acontecimento para explorar seu contexto e abrir a página completa.</p></>}</aside>
+      <aside ref={detail} className="aria-time-detail" aria-label="Detalhes do registro selecionado" aria-live="polite">{selected ? <><small>{selected.data.kind === 'period' ? 'Período histórico' : 'Acontecimento'}</small><h2>{selected.data.title}</h2><p className="aria-time-dates">{dateRange(selected)}</p><p>{selected.data.summary || 'Este registro aguarda uma descrição do autor.'}</p><Link to={'/aria/entidades/' + selected._id}>Ler no arquivo →</Link></> : <><h2>Explore a mesma linha</h2><p>Clique em um intervalo ou em um ponto para consultar seus detalhes aqui, sem sair da cronologia.</p></>}</aside>
     </div>
   </article>;
 }

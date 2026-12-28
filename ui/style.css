@@ -339,38 +339,37 @@ input[type="checkbox"] {
 .aria-time-filters fieldset { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .aria-time-filters label { margin: 0; }
 .aria-time-legend { color: var(--text-muted); line-height: 1.7; }
-.aria-timeline-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1.5rem; align-items: start; }
+.aria-timeline-layout { display: grid; gap: 1.5rem; min-width: 0; }
 .aria-time-main { min-width: 0; }
 .aria-time-scroll { overflow-x: auto; border: 1px solid #f3cbd1; background: linear-gradient(100deg, #96162e, #da6b7e 40%, #f7d7dd 70%, #fff); outline-offset: 3px; }
-.aria-time-grid { display: grid; grid-template-columns: 220px var(--plot-width); width: max-content; min-width: 100%; }
-.aria-time-axis-title { padding: 1.5rem 1rem; background: #21121a; font-weight: 700; }
-.aria-time-axis { position: relative; min-height: 75px; }
-.aria-time-axis::after { content: ''; position: absolute; left: 0; right: 0; height: 6px; bottom: 8px; background: linear-gradient(90deg, #d31235, #080508); }
-.aria-time-axis > span { position: absolute; top: 16px; transform: translateX(-50%); padding: .2rem .4rem; font-size: .85rem; color: #241117; background: #fffffff2; border-radius: 3px; }
-.aria-time-row { display: contents; }
-.aria-time-label { position: sticky; left: 0; z-index: 2; padding: 1rem; background: #20141cee; border-top: 1px solid #8a5662; }
-.aria-time-label small, .aria-time-label > span { display: block; font-size: .8rem; line-height: 1.5; color: #ead5db; }
-.aria-time-label button { padding: .3rem 0; background: transparent; color: #fff; border: 0; text-align: left; font-weight: 700; line-height: 1.4; }
-.aria-time-label button[aria-pressed="true"] { color: #ffa0a7; text-decoration: underline; }
-.aria-time-plot { position: relative; min-height: 115px; border-top: 1px solid #6a1d3430; }
-.aria-time-plot::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed #42202d70; }
-.aria-time-mark { position: absolute; top: 50%; transform: translateY(-50%); height: 44px; min-height: 44px; padding: 0; border: 0; min-width: 12px; background: transparent; }
-.aria-time-mark.is-period::before { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 8px; background: linear-gradient(90deg, #cf183b, #111); border: 1px solid #fff; border-radius: 4px; }
-.aria-time-mark > span { position: absolute; right: 0; top: 10px; min-width: 24px; height: 24px; line-height: 22px; background: #29131e; color: #fff; border: 1px solid #fff; border-radius: 20px; text-align: center; }
-.aria-time-mark.open-start > span { left: 0; right: auto; }
-.aria-time-mark.open-end::before, .aria-time-mark.open-start::before, .aria-time-mark.is-approximate::before { border-style: dashed; }
-.aria-time-mark.is-event { width: 44px; margin-left: -22px; }
-.aria-time-mark.is-event > span { left: 8px; right: 8px; background: #a51330; }
-.aria-time-mark[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 4px; }
+.aria-time-track { position: relative; min-width: 900px; margin-left: 120px; margin-right: 240px; }
+.aria-time-axis-title { position: absolute; top: 10px; left: 0; padding: .2rem .5rem; font-size: .7rem; letter-spacing: .13em; background: #21121a; color: #fff; }
+.aria-time-axis { position: absolute; top: var(--axis-top); inset-inline: 0; height: 44px; }
+.aria-time-axis::after { content: ''; position: absolute; left: -100px; right: -100px; top: -3px; height: 6px; background: linear-gradient(90deg, #d31235, #080508); }
+.aria-time-axis > span { position: absolute; top: 18px; transform: translateX(-50%); padding: .2rem .4rem; font-size: .8rem; color: #241117; background: #fffffff2; border-radius: 3px; }
+.aria-time-period { position: absolute; height: 58px; min-width: 12px; padding: 0; border: 0; color: #241117; background: transparent; text-align: left; }
+.aria-time-period-caption { display: block; position: absolute; top: 0; left: 0; padding: .3rem .5rem; background: #fff4f4f2; border-left: 3px solid #9b1230; border-radius: 3px; }
+.aria-time-period-caption strong, .aria-time-event-caption strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.aria-time-period-caption small, .aria-time-event-caption small { display: block; font-size: .7rem; margin-top: .15rem; color: inherit; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aria-time-band { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(90deg, #cf183b, #111); border: 1px solid #fff; border-radius: 3px; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+.aria-time-band i { font-style: normal; background: #29131e; font-size: .9rem; line-height: 16px; }
+.aria-time-period.open-start .aria-time-band, .aria-time-period.open-end .aria-time-band, .aria-time-period.is-approximate .aria-time-band { border-style: dashed; }
+.aria-time-event { position: absolute; width: 220px; height: calc(var(--event-offset) + 60px); padding: 0; margin: 0; transform: translateX(-50%); border: 0; background: transparent; color: #241117; pointer-events: none; }
+.aria-time-dot { position: absolute; top: -11px; left: 99px; width: 22px; height: 22px; line-height: 20px; border: 1px solid #fff; border-radius: 50%; background: #9b1230; color: #fff; z-index: 2; pointer-events: auto; }
+.aria-time-stem { position: absolute; left: 109px; top: 11px; height: calc(var(--event-offset) - 11px); border-left: 1px solid #562736; }
+.aria-time-event-caption { position: absolute; left: 0; top: var(--event-offset); width: 220px; min-height: 55px; padding: .5rem; background: #fff4f4f5; border: 1px solid #823146; border-radius: 3px; text-align: center; pointer-events: auto; }
+.aria-time-period[aria-pressed="true"] .aria-time-period-caption, .aria-time-event[aria-pressed="true"] .aria-time-event-caption { background: #29131e; color: #fff; outline: 2px solid #fff; }
+.aria-time-period:focus-visible .aria-time-period-caption, .aria-time-event:focus-visible .aria-time-event-caption { outline: 3px solid #241117; outline-offset: 4px; }
+.aria-time-period:hover .aria-time-period-caption, .aria-time-event:hover .aria-time-event-caption { text-decoration: underline; }
 .aria-time-list { list-style: none; padding: 0; border-left: 5px solid #c91b3b; }
 .aria-time-list li { padding: 1rem; margin-bottom: .7rem; background: var(--surface); border: 1px solid var(--line); }
 .aria-time-list small { display: block; color: var(--text-muted); }
 .aria-time-list button { text-align: left; margin-top: .5rem; }
-.aria-time-detail { position: sticky; top: 1rem; background: var(--surface); padding: 1.3rem; border: 1px solid var(--line); border-top: 4px solid #d32e4b; overflow-wrap: anywhere; }
+.aria-time-detail { position: static; background: var(--surface); padding: 1.3rem; border: 1px solid var(--line); border-top: 4px solid #d32e4b; overflow-wrap: anywhere; }
 .aria-time-detail h2 { font-family: Georgia, serif; font-size: 1.8rem; }
 .aria-time-detail p { line-height: 1.8; }
 .aria-time-dates { color: #ffd0d7; }
 .aria-time-undated { padding: 1.3rem; margin-block: 1rem; border: 1px dashed var(--input-border); }
 .aria-time-undated li { margin-block: .8rem; }
 .aria-time-undated li > span { display: block; color: var(--text-muted); margin-top: .4rem; }
-@media (max-width: 800px) { .aria-timeline-layout { grid-template-columns: 1fr; } .aria-time-detail { position: static; } .aria-time-grid { grid-template-columns: 170px var(--plot-width); } .aria-time-filters fieldset { align-items: stretch; } }
+@media (max-width: 800px) { .aria-time-filters fieldset { align-items: stretch; } }
