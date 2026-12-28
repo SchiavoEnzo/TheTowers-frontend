@@ -82,7 +82,7 @@ export default function AriaArchive() {
     {error && <p role="alert" className="message error">{error}</p>}
     {!bootstrap.initialized && <section className="aria-empty"><h2>Abra o primeiro volume</h2><p>O arquivo começa somente com os nomes fornecidos: The Towers, Ária, Terras Molhadas, A penúltima dívida e Promethia Djanavan. Os demais conteúdos ficam vazios para sua autoria.</p><button onClick={initialize} disabled={busy}>Inicializar os cinco cadastros</button></section>}
     <nav className="aria-tabs" aria-label="Áreas do arquivo">{Object.entries(labels).map(([key, label]) => <button key={key} aria-pressed={section === key} onClick={() => choose(key)}>{label}</button>)}</nav>
-    <p>Atlas e cronologia serão integrados nas próximas fases. Nenhum mapa ou acontecimento será gerado para preencher espaços desconhecidos.</p>
+    <p><Link className="aria-timeline-entry" to="/aria/cronologia">Explorar a linha cronológica →</Link></p>
     {editing ? <AriaEditor key={editing.type + ':' + (editing.row?._id || 'new')} type={editing.type} record={editing.row} entities={allEntities} assets={assets} categories={bootstrap.categories} onClose={() => { setEditing(null); refresh().catch(report); }} onSaved={(row) => {
       const update = (old) => ({ ...old, items: [row, ...old.items.filter((r) => r._id !== row._id)] });
       ({ entities: setEntities, media: setMedia }[editing.type] || setOther)(update);

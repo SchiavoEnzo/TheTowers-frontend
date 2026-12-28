@@ -17,6 +17,7 @@ import * as joinCampaign from './routes/join-campaign.jsx';
 import * as architect from './routes/architect.jsx';
 import * as architectRoom from './routes/architect-room.jsx';
 import * as aria from './routes/aria.jsx';
+import * as ariaTimeline from './routes/aria-timeline.jsx';
 import * as ariaEntity from './routes/aria-entity.jsx';
 
 function Layout() {
@@ -43,7 +44,7 @@ const router = createBrowserRouter([{
     screen("/arquivo/:kind", catalog), screen("/campanhas/nova", campaign),
     screen('/campanhas/:id/entrar', joinCampaign),
     screen('/architect', architect), screen('/architect/:id', architectRoom),
-    screen('/aria', aria), screen('/aria/entidades/:id', ariaEntity), screen('/aria/documentos/:id', ariaEntity),
+    screen('/aria', aria), screen('/aria/cronologia', ariaTimeline), screen('/aria/entidades/:id', ariaEntity), screen('/aria/documentos/:id', ariaEntity),
     screen("/mesa/:id", table), screen("/agentes/novo", agent),
     screen("/ficha/:kind/:id", detail),
     screen("/rituais/novo", ritual), screen("/rituais/:id/editar", ritual),
