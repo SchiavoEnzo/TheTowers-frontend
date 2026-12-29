@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useBeforeUnload, useBlocker } from 'react-router';
 
@@ -23,8 +24,8 @@ export default function UnsavedChanges({ blocker }) {
     }
   }}>
     <div><h2>Há alterações não salvas</h2><p>Se sair agora, este rascunho será descartado.</p>
-      <button type="button" ref={stay} onClick={() => blocker.reset()}>Continuar editando</button>{' '}
-      <button type="button" className="secondary" onClick={() => blocker.proceed()}>Sair sem salvar</button>
+      <Button type="button" ref={stay} onClick={() => blocker.reset()}>Continuar editando</Button>{' '}
+      <Button type="button" className="secondary" onClick={() => blocker.proceed()}>Sair sem salvar</Button>
     </div>
   </div>;
 }

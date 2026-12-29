@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+import Button from '../components/Button.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Form, Link, redirect, useActionData, useFetcher, useLoaderData, useNavigation, useRevalidator } from 'react-router';
 import { api } from '../api';
@@ -36,7 +38,7 @@ export async function action({ params, request }) {
 function Command({ game, command, children, label, confirm }) {
   return <Form method="post" onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
     <RequestKey key={`${command}:${game.round.number}:${game.version}`} /><input type="hidden" name="version" value={game.version} />
-    {children}<button name="intent" value={command}>{label}</button>
+    {children}<Button name="intent" value={command}>{label}</Button>
   </Form>;
 }
 function Character({ character }) {
@@ -78,7 +80,7 @@ function PlayerAction({ game, character, busy }) {
       <option value="">Selecione</option>{targets.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
     </select></label>}
     <label>O que seu agente faz?<textarea name="text" rows={3} required maxLength={1200} placeholder="Descreva uma intenção. O servidor rola os dados quando necessário." /></label>
-    <button name="intent" value="action" disabled={busy || game.paused || game.round.status !== 'open'}>Enviar ação da rodada</button>
+    <Button name="intent" value="action" disabled={busy || game.paused || game.round.status !== 'open'}>Enviar ação da rodada</Button>
   </Form>;
 }
 function NarrativeEvent({ event, names }) {
@@ -109,7 +111,7 @@ function GroupChat({ busy }) {
   return <sender.Form method="post" onSubmit={() => { submitted.current = { id: requestId, text: draft }; }}>
     <input type="hidden" name="requestId" value={requestId} />
     <label>Mensagem ao grupo<textarea name="chat" required maxLength={1200} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} /></label>
-    <button name="intent" value="chat" disabled={busy || sender.state !== 'idle'}>Enviar mensagem sem IA</button>
+    <Button name="intent" value="chat" disabled={busy || sender.state !== 'idle'}>Enviar mensagem sem IA</Button>
     {sender.data?.error && <p role="alert">{sender.data.error}</p>}
     {sender.data?.notice && <p role="status">{sender.data.notice}</p>}
   </sender.Form>;
@@ -119,7 +121,7 @@ function Usage({ campaign }) {
   async function refresh() { try { setError(''); setReport(await api('architect/' + campaign + '/usage')); } catch (e) { setError(e.message); } }
   useEffect(() => { let active = true; api('architect/' + campaign + '/usage').then((value) => { if (active) setReport(value); }).catch((e) => { if (active) setError(e.message); }); return () => { active = false; }; }, [campaign]);
   return <section><h2>Consumo de inteligência artificial</h2>{error && <p role="alert">{error}</p>}
-    <button className="secondary" onClick={refresh}>Atualizar consumo</button>
+    <Button className="secondary" onClick={refresh}>Atualizar consumo</Button>
     {report && <>
       <p>Provedor: {report.provider}. {report.alert ? 'Alerta: orçamento global próximo do limite.' : ''}</p>
       <dl><div><dt>Global neste mês</dt><dd>US$ {report.globalSpentUsd.toFixed(4)} + {report.globalReservedUsd.toFixed(4)} reservados / {report.monthlyLimitUsd.toFixed(2)}</dd></div>
@@ -172,7 +174,7 @@ function Administration({ game, feedback }) {
     <section><h2>Configurações narrativas</h2><p>Alterações exigem rodada aberta e sem ações recebidas. Em caso de conflito, o rascunho permanece no formulário.</p>
       <Form method="post" key={feedback?.settingsVersion ?? 'initial'}><RequestKey /><input type="hidden" name="intent" value="settings" />
         <input type="hidden" name="version" value={feedback?.settingsVersion ?? version} /><ArchitectSettings settings={game.settings} />
-        <button>Salvar configurações narrativas</button></Form>
+        <Button>Salvar configurações narrativas</Button></Form>
     </section>
     <Usage campaign={game._id} />
   </div>;
@@ -201,8 +203,8 @@ function Room({ game }) {
     } catch (error) { setHistoryError(error.message); }
   }
   return <article className="architect-room">
-    <Link to="/architect">← The Architect</Link><small>　{modeNames[game.settings.mode]} · {game.provider === 'mock' ? 'SIMULAÇÃO SEM CONSUMO' : 'NARRADOR IA'}</small>
-    <h1>{game.name}</h1><p>{game.description}</p>
+    <Link to="/architect"><Icon name="back" size="auxiliary" /> The Architect</Link><small>　{modeNames[game.settings.mode]} · {game.provider === 'mock' ? 'SIMULAÇÃO SEM CONSUMO' : 'NARRADOR IA'}</small>
+    <h1><Icon name="architect" size="heading" />{game.name}</h1><p>{game.description}</p>
     {feedback?.error && <p role="alert">{feedback.error}</p>}{feedback?.notice && <p role="status">{feedback.notice}</p>}
     {automatic.data?.error && <p role="alert">{automatic.data.error}</p>}
     <div className="architect-grid"><aside>
@@ -211,10 +213,10 @@ function Room({ game }) {
       <Character character={own} />
     </aside><div className="architect-center">
       <div className="architect-nav" aria-label="Painéis da campanha">{[['narrative', 'Narrativa e histórico'], ['chat', 'Chat do grupo'], ...(game.canManage ? [['admin', 'Administração e consumo']] : [])].map(([key, name]) =>
-        <button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{name}</button>)}</div>
+        <Button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{name}</Button>)}</div>
       {tab === 'admin' ? <Administration game={game} feedback={feedback} /> : <>
         <section className="architect-feed" aria-label={tab === 'chat' ? 'Mensagens dos jogadores' : 'Histórico narrativo'}>
-          {((before && before !== 'end') || (!before && game.before)) && <button className="secondary" onClick={moreHistory}>Carregar acontecimentos anteriores</button>}
+          {((before && before !== 'end') || (!before && game.before)) && <Button className="secondary" onClick={moreHistory}>Carregar acontecimentos anteriores</Button>}
           {historyError && <p role="alert">{historyError}</p>}
           {!events.length && <p>{tab === 'chat' ? 'Converse com o grupo. Estas mensagens não usam IA.' : 'Envie sua primeira ação para iniciar a história.'}</p>}
           {events.map((event) => <NarrativeEvent key={event._id} event={event} names={names} />)}

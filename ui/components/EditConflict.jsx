@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React, { useState } from 'react';
 import { api } from '../api';
 import { downloadDraft, mergeEdits } from './editing.js';
@@ -39,9 +40,9 @@ export default function EditConflict({ path, base, local, onResolve }) {
   return <section className="edit-conflict" aria-label="Recuperar alterações">
     <h2>O registro mudou em outra aba ou sessão</h2>
     <p>Seu rascunho continua aqui. Compare as versões antes de salvar novamente.</p>
-    <div className="dossier-actions"><button type="button" disabled={busy} onClick={compare}>
-      {busy ? 'Consultando…' : latest ? 'Atualizar comparação' : 'Comparar com versão salva'}</button>
-      <button type="button" className="secondary" onClick={() => downloadDraft({ data: local })}>Baixar rascunho</button></div>
+    <div className="dossier-actions"><Button type="button" disabled={busy} onClick={compare}>
+      {busy ? 'Consultando…' : latest ? 'Atualizar comparação' : 'Comparar com versão salva'}</Button>
+      <Button type="button" className="secondary" onClick={() => downloadDraft({ data: local })}>Baixar rascunho</Button></div>
     {error && <p role="alert">{error}</p>}
     {latest && <>
       <p>As alterações em campos diferentes serão reunidas. Nos campos abaixo, escolha qual valor manter.</p>
@@ -54,8 +55,8 @@ export default function EditConflict({ path, base, local, onResolve }) {
           onChange={() => setChoices((previous) => ({ ...previous, [field.key]: 'remote' }))} /> Manter valor salvo</label>
       </fieldset>)}
       {!fields.length && <p>Não há campos em conflito.</p>}
-      <button type="button" disabled={busy || merged.conflicts.length > 0}
-        onClick={() => onResolve(latest, merged.data)}>Reaplicar alterações para revisar</button>
+      <Button type="button" disabled={busy || merged.conflicts.length > 0}
+        onClick={() => onResolve(latest, merged.data)}>Reaplicar alterações para revisar</Button>
       <p>Você ainda precisará clicar em Salvar. Se houver outra mudança, o sistema verificará novamente.</p>
     </>}
   </section>;

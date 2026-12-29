@@ -1,4 +1,7 @@
+import Button from '../components/Button.jsx';
 import React from "react";
+import Icon from "../components/Icon.jsx";
+import { StatusMessage } from "../components/VisualSystem.jsx";
 import { Form, redirect, useActionData, useLoaderData, useNavigation } from "react-router";
 import { api } from "../api";
 import { beginSession, readSession, sessionExpired } from '../session.js';
@@ -25,11 +28,10 @@ export default function Login() {
   const error = useActionData(),
     busy = useNavigation().state !== "idle";
   return (
-    <section>
-      <small>PROTOCOLO 01　/　IDENTIFICAÇÃO</small>
-      <h1>The Towers</h1>
+    <section className="tt-login"><div className="tt-login-story"><img src="/towers-icon.svg" width="64" height="64" alt="" /><small className="tt-eyebrow">The Towers · Arquivo de campo</small>
+      <h1>Histórias que<br />deixam marcas.</h1><p>Personagens, campanhas e as memórias de Ária.<br />Entre no arquivo do universo The Towers.</p></div><div className="tt-login-access"><Icon name="lock" size="heading" /><h2>Acesse o arquivo</h2>
       <p>Entre para consultar suas fichas e preparar a próxima sessão.</p>
-      {expired && <p role="status">Sua sessão expirou. Entre novamente.</p>}
+      {expired && <StatusMessage tone="warning">Sua sessão expirou. Entre novamente.</StatusMessage>}
       <Form method="post">
         <label>
           E-mail
@@ -46,21 +48,21 @@ export default function Login() {
           />
         </label>
         <p>Use de 10 a 128 caracteres no cadastro.</p>
-        {error && <p role="alert">{error}</p>}
+        {error && <StatusMessage tone="danger">{error}</StatusMessage>}
         <div>
-          <button disabled={busy} name="mode" value="login">
+          <Button disabled={busy} name="mode" value="login">
             Entrar
-          </button>{" "}
-          <button
+          </Button>{" "}
+          <Button
             className="secondary"
             disabled={busy}
             name="mode"
             value="register"
           >
             Criar conta
-          </button>
+          </Button>
         </div>
-      </Form>
+      </Form></div>
     </section>
   );
 }

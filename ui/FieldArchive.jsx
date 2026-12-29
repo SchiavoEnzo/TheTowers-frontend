@@ -1,6 +1,9 @@
 import { useSessionRedirect } from "./useSessionRedirect.js";
-import { createBrowserRouter, Link, Outlet, useRouteError } from "react-router";
+import { createBrowserRouter, Link, useRouteError } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import AppShell from './components/AppShell.jsx';
+import { api } from './api.js';
+import { readSession } from './session.js';
 import * as login from "./routes/login";
 import * as hub from "./routes/hub";
 import * as profile from "./routes/profile";
@@ -20,15 +23,13 @@ import * as aria from './routes/aria.jsx';
 import * as ariaTimeline from './routes/aria-timeline.jsx';
 import * as ariaEntity from './routes/aria-entity.jsx';
 
-function Layout() {
-  useSessionRedirect();
-  return <div lang="pt-BR"><header><Link to="/central"><img src="/towers-icon.svg" width="32" height="32" alt="" />THE TOWERS</Link><span>ARQUIVO DE CAMPO</span></header><main><Outlet /></main></div>;
-}
+function Layout() { useSessionRedirect(); return <AppShell />; }
+async function shellLoader() { return readSession() ? api('profile') : null; }
 
 function ErrorView() {
   useSessionRedirect();
   const error = useRouteError();
-  return <main><h1>Acesso interrompido</h1><p role="alert">{error.message || error.statusText || "Página indisponível."}</p><Link to="/central">Voltar à central</Link></main>;
+  return <main className="tt-error-page"><h1>Acesso interrompido</h1><p role="alert">{error.message || error.statusText || "Página indisponível."}</p><Link to="/central">Voltar à central</Link></main>;
 }
 
 function screen(path, { default: Component, loader, action, shouldRevalidate }) {
@@ -36,6 +37,8 @@ function screen(path, { default: Component, loader, action, shouldRevalidate }) 
 }
 
 const router = createBrowserRouter([{
+  id: "shell",
+  loader: shellLoader,
   Component: Layout,
   ErrorBoundary: ErrorView,
   HydrateFallback: () => <p>Carregando arquivo…</p>,

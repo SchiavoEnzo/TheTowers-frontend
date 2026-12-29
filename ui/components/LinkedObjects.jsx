@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, recordName } from '../api';
@@ -42,13 +43,13 @@ export default function LinkedObjects({ ids, linkedItems, canEdit, busy, onChang
       <Link to="/arquivo/homebrews?category=object">Gerenciar objetos no Homebrew →</Link>
       <form className="object-link-form" onSubmit={search}>
         <label>Pesquisar objetos cadastrados<input name="q" maxLength={100} disabled={busy || loading} /></label>
-        <button disabled={busy || loading}>{loading ? 'Pesquisando…' : 'Pesquisar objetos'}</button>
+        <Button disabled={busy || loading}>{loading ? 'Pesquisando…' : 'Pesquisar objetos'}</Button>
         <label>Objeto para vincular<select value={selected} onChange={(event) => setSelected(event.target.value)} disabled={busy || loading}>
           <option value="">Selecione um objeto</option>{available.map((record) => <option key={record._id} value={record._id}>{recordName(record.data)}</option>)}
         </select></label>
-        <button type="button" disabled={busy || loading || !selected || ids.includes(selected) || ids.length >= 500} onClick={() => {
+        <Button type="button" disabled={busy || loading || !selected || ids.includes(selected) || ids.length >= 500} onClick={() => {
           onChange([...ids, selected]); setSelected('');
-        }}>Vincular objeto</button>
+        }}>Vincular objeto</Button>
         <p>Pesquise pelo nome para localizar objetos no catálogo. Até 100 resultados por busca.</p>
       </form>
     </>}
@@ -59,9 +60,9 @@ export default function LinkedObjects({ ids, linkedItems, canEdit, busy, onChang
       <h3>{record.unavailable ? 'Objeto indisponível' : recordName(record.data)}</h3>
       {!record.unavailable && <><ObjectValues data={record.data} />
         {canEdit && <p><Link to={'/ficha/objects/' + record._id}>Abrir objeto para editar ou excluir →</Link></p>}</>}
-      {canEdit && <button type="button" className="secondary" disabled={busy} onClick={() => {
+      {canEdit && <Button type="button" className="secondary" disabled={busy} onClick={() => {
         if (window.confirm('Desvincular este objeto da ficha? O objeto continuará no catálogo.')) onChange(ids.filter((id) => id !== record._id));
-      }}>Desvincular objeto</button>}
+      }}>Desvincular objeto</Button>}
     </div>)}
   </div>;
 }

@@ -106,3 +106,7 @@ Dados base e dados finais máximos são quantidades inteiras não negativas, com
 ### Validade da sessão
 
 A sessão permanece válida por 24 horas desde o login, sem temporizador de inatividade ou sinais periódicos de atividade. O logout manual continua disponível; uma sessão inválida ou vencida no servidor exige novo login. O navegador descarta os metadados antigos de inatividade ao carregar a correção.
+
+## Identidade visual
+
+A interface usa o Design System Gothic Futurism. Consulte [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) para tokens, componentes e testes; [ART_DIRECTION.md](ART_DIRECTION.md) para auditoria e direção artística; [ICONOGRAPHY.md](ICONOGRAPHY.md) e [ASSET_CREDITS.md](ASSET_CREDITS.md) para ícones e licenças. Os resultados e limites da validação estão em [VISUAL_REVIEW.md](VISUAL_REVIEW.md).

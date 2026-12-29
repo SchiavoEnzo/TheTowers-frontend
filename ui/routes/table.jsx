@@ -1,4 +1,6 @@
+import Button from '../components/Button.jsx';
 import React, { useState } from 'react';
+import Icon from '../components/Icon.jsx';
 import { Form, Link, redirect, useActionData, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import { api, recordName } from '../api';
 import template from '../../examples/agent.json';
@@ -47,7 +49,7 @@ function RemoveFromCampaign({ intent, target, label, name, confirmation, busy })
     if (!window.confirm(confirmation)) event.preventDefault();
   }}>
     <input name="intent" type="hidden" value={intent} /><input name="target" type="hidden" value={target} />
-    <button className="secondary" disabled={busy} aria-label={`${label}: ${name}`}>{label}</button>
+    <Button className="secondary" disabled={busy} aria-label={`${label}: ${name}`}>{label}</Button>
   </Form>;
 }
 
@@ -75,8 +77,8 @@ function CampaignAgents({ campaign, agents, canManage, busy }) {
   const [adding, setAdding] = useState(false);
   return <section>
     <div className="campaign-section-heading"><h2>Agentes da campanha</h2>
-      <button type="button" disabled={busy} aria-expanded={adding} aria-controls="campaign-agent-picker"
-        onClick={() => setAdding((value) => !value)}>{adding ? 'Fechar seleção' : canManage ? 'Adicionar agente' : 'Vincular meu agente'}</button>
+      <Button type="button" disabled={busy} aria-expanded={adding} aria-controls="campaign-agent-picker"
+        onClick={() => setAdding((value) => !value)}>{adding ? 'Fechar seleção' : canManage ? 'Adicionar agente' : 'Vincular meu agente'}</Button>
     </div>
     {adding && <div id="campaign-agent-picker"><p>Selecione um dos seus agentes. Os convidados escolhem seus próprios agentes ao aceitar o convite.</p>
       <CampaignAgentPicker excludeIds={campaign.data.users} busy={busy} />
@@ -102,16 +104,16 @@ function CampaignGuests({ members, agents, feedback, busy }) {
   return <section>
     <h2>Convidar participantes</h2>
     <p>Envie o link a quem deseja convidar. A pessoa fará login e escolherá um agente próprio antes de entrar.</p>
-    <Form method="post"><button name="intent" value="invite" disabled={busy}>{invite ? 'Gerar novo convite' : 'Gerar link de convite'}</button>
+    <Form method="post"><Button name="intent" value="invite" disabled={busy}>{invite ? 'Gerar novo convite' : 'Gerar link de convite'}</Button>
       <p>O link vale por 24 horas. Gerar um novo convite substitui o anterior.</p>
     </Form>
     {invite && <div className="campaign-invite-result">
       <label>Link de convite<input type="url" readOnly value={link} onFocus={(event) => event.target.select()} /></label>
       <p>Válido até {campaignDate(invite.expires)}.</p>
-      <button type="button" onClick={async () => {
+      <Button type="button" onClick={async () => {
         try { await navigator.clipboard.writeText(link); setCopied(invite.code); setCopyError(''); }
         catch { setCopyError('Não foi possível copiar automaticamente. Selecione e copie o link acima.'); }
-      }}>{copied === invite.code ? 'Link copiado' : 'Copiar link'}</button>
+      }}>{copied === invite.code ? 'Link copiado' : 'Copiar link'}</Button>
       {copyError && <p role="status">{copyError}</p>}
     </div>}
     <h2>Convidados da campanha</h2>
@@ -141,7 +143,7 @@ function CampaignRolls({ agents, rolls, canManage, profile, busy }) {
             <option key={key} value={group + '.' + key}>{skillNames[key] || key}</option>)}
         </optgroup>)}</select></label>
       <p>Atributos principais usam um d20 por ponto e ficam com o maior resultado. Naturais, perícias e ataques usam 1d20 + bônus.</p>
-      <button name="intent" value="roll" disabled={busy}>Rolar dados</button>
+      <Button name="intent" value="roll" disabled={busy}>Rolar dados</Button>
     </Form> : <p>Vincule um agente seu à campanha para fazer rolagens.</p>}
     <h2>Histórico</h2>{!rolls.length && <p>Nenhuma rolagem registrada.</p>}
     <ol className="campaign-rolls">{rolls.map((roll) => <li key={roll._id}>
@@ -159,13 +161,13 @@ export default function Campaign() {
     ...(state.canManage ? [['convidados', 'Convidados']] : [])];
   function select(key) { setQuery({ aba: key }, { replace: true }); }
   return <article className="campaign-page">
-    <Link to="/arquivo/campaigns">← Campanhas</Link>
+    <Link to="/arquivo/campaigns"><Icon name="back" size="auxiliary" /> Campanhas</Link>
     <div className="campaign-heading"><div><small>CAMPANHA</small><h1>{state.campaign.data.name}</h1></div>
       <span className="campaign-role">{state.canManage ? 'Mestre' : 'Convidado'}</span></div>
     {feedback?.error && <p role="alert">{feedback.error}</p>}
     {feedback?.notice && <p role="status">{feedback.notice}</p>}
     <div className="campaign-tabs" role="tablist" aria-label="Seções da campanha">
-      {tabs.map(([key, label], index) => <button key={key} id={'campaign-tab-' + key} type="button" role="tab"
+      {tabs.map(([key, label], index) => <Button key={key} id={'campaign-tab-' + key} type="button" role="tab"
         aria-selected={tab === key} aria-controls="campaign-panel" tabIndex={tab === key ? 0 : -1}
         onClick={() => select(key)} onKeyDown={(event) => {
           let next;
@@ -175,7 +177,7 @@ export default function Campaign() {
           if (event.key === 'End') next = tabs.length - 1;
           if (next === undefined) return;
           event.preventDefault(); select(tabs[next][0]); document.getElementById('campaign-tab-' + tabs[next][0])?.focus();
-        }}>{label}{key === 'agentes' ? ` (${state.agents.length})` : ''}</button>)}
+        }}><Icon name={{ informacoes: "info", agentes: "agents", convidados: "profile", rolagens: "dice" }[key]} size="auxiliary" />{label}{key === 'agentes' ? ` (${state.agents.length})` : ''}</Button>)}
     </div>
     <div id="campaign-panel" role="tabpanel" aria-labelledby={'campaign-tab-' + tab} tabIndex={0}>
       {tab === 'informacoes' && <CampaignInformation {...state} />}

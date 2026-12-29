@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import React, { useEffect, useState } from 'react';
 import { Link, redirect, useActionData, useLocation, useNavigate, useNavigation, useParams } from 'react-router';
 import { readSession } from '../session.js';
@@ -40,7 +41,7 @@ export default function JoinCampaign() {
   const invite = preview?.code === code ? preview : null;
   if (!invite) return <p role="status">Consultando convite…</p>;
   return <>
-    <Link to="/arquivo/campaigns" onClick={clearInvitation}>← Campanhas</Link>
+    <Link to="/arquivo/campaigns" onClick={clearInvitation}><Icon name="back" size="auxiliary" /> Campanhas</Link>
     <h1>{invite.name ? `Convite: ${invite.name}` : 'Convite de campanha'}</h1>
     {invite.error ? <p role="alert">{invite.error}</p> : <>
       <p className="campaign-description">{invite.description}</p>

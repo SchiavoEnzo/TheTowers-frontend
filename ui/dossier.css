@@ -1,11 +1,11 @@
 
 /* Character dossier */
-main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2rem, 7vw, 5rem) clamp(1rem, 6vw, 6rem) 5rem; }
+
 .character-dossier { color: inherit; font-size: 14px; }
 .character-dossier button { font-size: 12px; padding: 9px 13px; transition: background-color 150ms, border-color 150ms; }
-.character-dossier button:hover:enabled { background: #8d1d31; border-color: var(--accent); }
+.character-dossier button:hover:enabled { background: var(--primary-hover); border-color: var(--accent); }
 .character-dossier .secondary { background: var(--surface-secondary); border-color: var(--input-border); }
-.character-dossier .secondary:hover:enabled { background: #493039; }
+.character-dossier .secondary:hover:enabled { background: var(--surface-elevated); }
 .character-dossier button:disabled { cursor: default; }
 .character-dossier a { color: var(--accent); }
 .dossier-toolbar, .dossier-actions, .dossier-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -21,10 +21,10 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .character-dossier .dossier-save { background: var(--button-background); border-color: var(--button-border); color: #fff; }
 .character-dossier #dossier-customization { display: none; }
 .dossier-identity { display: grid; grid-template-columns: 64px minmax(160px, 1fr) 2fr; gap: 20px; align-items: center; border: 1px solid var(--line); border-top: 3px solid var(--card-accent); background: var(--surface); padding: 24px; }
-.dossier-avatar { display: grid; place-items: center; height: 64px; width: 64px; color: var(--accent); border: 1px solid var(--button-border); background: var(--surface-input); font: 32px Georgia, serif; }
+.dossier-avatar { display: grid; place-items: center; height: 64px; width: 64px; color: var(--accent); border: 1px solid var(--button-border); background: var(--surface-input); font: 32px var(--font-title); }
 .character-dossier small { color: var(--accent); }
 .dossier-identity small { text-transform: uppercase; font-size: 11px; }
-.dossier-identity h1 { font: normal clamp(1.8rem, 3vw, 2.7rem)/1.1 Georgia, serif; margin: 8px 0; }
+.dossier-identity h1 { font: normal clamp(1.8rem, 3vw, 2.7rem)/1.1 var(--font-title); margin: 8px 0; }
 .dossier-identity dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
 .character-dossier dt { font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 500; }
 .character-dossier dd { margin: 5px 0 0; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
@@ -40,9 +40,9 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
   background: radial-gradient(ellipse, #070606 40%, #070606b8 70%, transparent 72%); color: #fff;
   text-shadow: 0 1px 3px #000; font-weight: 500; }
 .character-dossier .sigil-node:hover { background: #390b0bef; }
-.sigil-node strong { font: 700 7cqw/1 Georgia, serif; max-width: 100%; overflow-wrap: anywhere; }
+.sigil-node strong { font: 700 7cqw/1 var(--font-title); max-width: 100%; overflow-wrap: anywhere; }
 .sigil-node span { font-size: 2.5cqw; line-height: 1.2; margin-top: 3px; }
-.sigil-node b { font: 2.7cqw/1.2 Georgia, serif; color: var(--accent); }
+.sigil-node b { font: 2.7cqw/1.2 var(--font-title); color: var(--accent); }
 .sigil-main-0 { left: 50%; top: 15.5%; }
 .sigil-main-1 { left: 13.5%; top: 42%; }
 .sigil-main-2 { left: 86.5%; top: 42%; }
@@ -57,14 +57,14 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .sigil-caption { display: flex; justify-content: center; gap: 16px; font-size: 10px; color: var(--text-muted); }
 .dossier-metrics { display: grid; grid-template-columns: .7fr .7fr .9fr 1.5fr; gap: 7px; margin: 16px 0 24px; text-align: center; }
 .dossier-metrics > div { min-width: 0; }
-.dossier-metrics strong { display: grid; align-items: center; min-height: 34px; padding: 5px; border: 1px solid var(--input-border); background: var(--surface-input); border-radius: .25rem; overflow-wrap: anywhere; }
+.dossier-metrics strong { display: grid; align-items: center; min-height: 34px; padding: 5px; border: 1px solid var(--input-border); background: var(--surface-input); border-radius: var(--radius); overflow-wrap: anywhere; }
 .dossier-metrics span, .dossier-defenses span { display: block; text-transform: uppercase; color: var(--text-muted); font-size: 9px; margin-top: 6px; }
 .dossier-resource { margin: 15px 0; text-align: center; }
 .dossier-resource > span { display: block; font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
-.resource-controls { position: relative; display: flex; align-items: center; min-height: 34px; border: 1px solid var(--input-border); border-radius: .25rem; overflow: hidden; isolation: isolate; background: #21171a; }
+.resource-controls { position: relative; display: flex; align-items: center; min-height: 34px; border: 1px solid var(--input-border); border-radius: var(--radius); overflow: hidden; isolation: isolate; background: var(--resource-life-track); }
 .resource-controls::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--fill); background: var(--button-background); z-index: -1; transition: width 200ms; }
-.determination .resource-controls { background: #10252c; }
-.determination .resource-controls::before { background: #008ca8; }
+.determination .resource-controls { background: var(--resource-determination-track); }
+.determination .resource-controls::before { background: var(--resource-determination-fill); }
 .character-dossier .resource-controls button { background: transparent; border: 0; padding: 4px 7px; font-size: 18px; }
 .resource-controls strong { flex: 1; font-weight: 500; }
 .resource-controls strong span { opacity: .7; }
@@ -79,7 +79,7 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .dossier-skills tbody th { font-weight: 500; }
 .dossier-skills tbody tr { color: var(--text-muted); }
 .dossier-skills tbody .skill-trained { color: var(--accent); }
-.dossier-skills tbody .skill-expert { color: #d4a756; }
+.dossier-skills tbody .skill-expert { color: var(--warning); }
 .character-dossier .dossier-skills button { color: inherit; background: transparent; border: 0; padding: 6px 0; text-align: left; font-size: 11px; font-weight: 500; }
 .dossier-skills button span { color: inherit; margin-right: 5px; }
 .dossier-hint { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
@@ -89,11 +89,11 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .character-dossier .dossier-dice { display: block; border: 0; background: none; padding: 0; margin-top: 28px; max-width: none; }
 .dossier-dice label { color: var(--text-muted); font-size: 11px; }
 .dossier-dice > div { display: flex; gap: 10px; }
-.character-dossier input, .character-dossier textarea { color: inherit; border: 1px solid var(--input-border); background: var(--surface-input); border-radius: .25rem; font: inherit; padding: 8px; width: 100%; }
+.character-dossier input, .character-dossier textarea { color: inherit; border: 1px solid var(--input-border); background: var(--surface-input); border-radius: var(--radius); font: inherit; padding: 8px; width: 100%; }
 .character-dossier textarea { resize: vertical; }
 .character-dossier .dossier-dice input { min-width: 0; }
 .dossier-roll { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 15px; color: var(--text-muted); }
-.dossier-roll strong { font: 36px Georgia, serif; color: var(--accent); }
+.dossier-roll strong { font: 36px var(--font-title); color: var(--accent); }
 .dossier-roll small { width: 100%; }
 .dossier-content [role='tabpanel'] { margin-top: 30px; }
 .dossier-content { container: dossier-content / inline-size; }
@@ -120,9 +120,9 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 @container dossier-content (max-width: 340px) {
   .dossier-description { grid-template-columns: minmax(0, 1fr); }
 }
-.dossier-message { margin: 8px 0; min-height: 0; color: #b2d0ab; }
+.dossier-message { margin: 8px 0; min-height: 0; color: var(--success); }
 .dossier-message:empty { display: none; }
-.dossier-message.error { color: #ffaba8; border-left: 2px solid #ffaba8; padding: 10px; }
+.dossier-message.error { color: var(--danger); border-left: 2px solid var(--danger); padding: 10px; }
 .dossier-field { min-width: 0; }
 .dossier-field span { font-size: 11px; color: var(--text-muted); }
 .character-dossier .dossier-field input { min-width: 0; }
@@ -136,7 +136,7 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
 .is-editing .dossier-skills th:nth-child(2) { width: 14%; }
 .is-editing .sigil-node .dossier-field { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
 .is-editing .sigil-node .dossier-field > span { order: 1; font-size: 2.5cqw; margin-top: 3px; }
-.character-dossier .sigil-node input { width: 100%; padding: 1px; font: 700 5cqw/1 Georgia, serif; text-align: center; appearance: textfield; }
+.character-dossier .sigil-node input { width: 100%; padding: 1px; font: 700 5cqw/1 var(--font-title); text-align: center; appearance: textfield; }
 .sigil-node input::-webkit-inner-spin-button, .sigil-node input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .character-dossier .dossier-field input:focus-visible, .character-dossier textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .character-dossier .dossier-entry-form { margin: 20px 0; background: var(--surface-input); border: 1px solid var(--line); padding: 15px; max-width: none; }
@@ -153,7 +153,7 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
   .dossier-tabs { gap: 24px; }
 }
 @media (max-width: 700px) {
-  main:has(.character-dossier) { padding: 18px 16px 40px; }
+
   .dossier-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .dossier-identity { grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 16px; }
   .dossier-avatar { width: 42px; height: 42px; }
@@ -168,13 +168,13 @@ main:has(.character-dossier) { max-width: 1600px; margin: auto; padding: clamp(2
   .character-dossier .dossier-customization-actions button { padding: 8px; }
 }
 
-.armor .resource-controls { background: #272319; }
-.armor .resource-controls::before { background: #876a30; }
-.defense .resource-controls { background: #1d2420; }
-.defense .resource-controls::before { background: #35624a; }
-.sanity .resource-controls { background: #211d2b; }
-.sanity .resource-controls::before { background: #674b8b; }
-.ammo .resource-controls { background: #222326; }
-.ammo .resource-controls::before { background: #555e6d; }
+.armor .resource-controls { background: var(--resource-armor-track); }
+.armor .resource-controls::before { background: var(--resource-armor-fill); }
+.defense .resource-controls { background: var(--resource-defense-track); }
+.defense .resource-controls::before { background: var(--resource-defense-fill); }
+.sanity .resource-controls { background: var(--resource-sanity-track); }
+.sanity .resource-controls::before { background: var(--resource-sanity-fill); }
+.ammo .resource-controls { background: var(--resource-ammo-track); }
+.ammo .resource-controls::before { background: var(--resource-ammo-fill); }
 .resource-editor-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .resource-editor-row > strong { grid-column: 1 / -1; color: var(--text-muted); font-size: 12px; font-weight: 500; }

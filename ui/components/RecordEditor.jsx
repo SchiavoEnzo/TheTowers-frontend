@@ -1,3 +1,6 @@
+import Icon from './Icon.jsx';
+import Button from './Button.jsx';
+import { PageHeading } from './VisualSystem.jsx';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
@@ -34,7 +37,7 @@ export default function RecordEditor({ record, kind, title, back, Fields, parseF
   }
   return <>
     <UnsavedChanges blocker={guard.blocker} />
-    <Link to={back}>← Voltar</Link><h1>{title}</h1>
+    <Link to={back}><Icon name="back" size="auxiliary" /> Voltar</Link><PageHeading icon={kind} eyebrow="Produção de registro" title={title} />
     {conflict && <EditConflict path={path} {...conflict} onResolve={(latest, data) => {
       setBase(latest); setInitial(data); setFormKey((key) => key + 1); setDirty(true); setConflict(null);
       setError(''); setNotice('Alterações reunidas. Revise o formulário e salve quando estiver pronto.');
@@ -43,7 +46,7 @@ export default function RecordEditor({ record, kind, title, back, Fields, parseF
     <form onSubmit={submit} onChangeCapture={() => setDirty(true)} key={formKey}>
       {children}<Fields initial={initial} disabled={busy || !!conflict} />
       {error && <p role="alert">{error}</p>}
-      <div className="dossier-actions"><button disabled={busy || !!conflict}>{busy ? 'Salvando…' : 'Salvar'}</button><Link to={back}>Cancelar</Link></div>
+      <div className="dossier-actions"><Button disabled={busy || !!conflict}>{busy ? 'Salvando…' : 'Salvar'}</Button><Link to={back}>Cancelar</Link></div>
     </form>
   </>;
 }

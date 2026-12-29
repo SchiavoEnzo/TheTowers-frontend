@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+import Button from '../components/Button.jsx';
 import React, { useState } from "react";
 import {
   Form,
@@ -160,7 +162,7 @@ export default function NewAgent() {
     busy = useNavigation().state !== "idle";
   return (
     <>
-      <Link to="/arquivo/agents">← Agentes</Link>
+      <Link to="/arquivo/agents"><Icon name="back" size="auxiliary" /> Agentes</Link>
       <h1>Novo agente</h1>
       <Form method="post" className="new-agent-form">
         {Object.entries(fields).map(([key, label]) => (
@@ -186,7 +188,7 @@ export default function NewAgent() {
         {preset && <ClassSetup key={`${preset.id}:${originId}:${originChoices.join(',')}`} preset={preset} skillKeys={skillKeys} originSkills={originSkills} />}
         <InitialResources />
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>Registrar agente</button>
+        <Button disabled={busy}>Registrar agente</Button>
       </Form>
     </>
   );

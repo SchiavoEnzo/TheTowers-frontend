@@ -1,3 +1,5 @@
+import Icon from './Icon.jsx';
+import Button from './Button.jsx';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
@@ -18,14 +20,14 @@ export default function RitualDetail({ record }) {
     } finally { setBusy(false); }
   }
   return <>
-    <Link to="/arquivo/homebrews?category=ritual">← Rituais</Link>
+    <Link to="/arquivo/homebrews?category=ritual"><Icon name="back" size="auxiliary" /> Rituais</Link>
     <h1>{record.data.name}</h1>
     <p className="ritual-description">{record.data.desc}</p>
     <RitualValues entry={record.data} />
     {error && <p role="alert">{error}</p>}
     {record.canEdit && <div className="dossier-actions">
       {!busy && <Link to={'/rituais/' + record._id + '/editar'}>Editar ritual</Link>}
-      <button type="button" className="secondary" disabled={busy} onClick={remove}>{busy ? 'Excluindo…' : 'Excluir ritual'}</button>
+      <Button type="button" className="secondary" disabled={busy} onClick={remove}>{busy ? 'Excluindo…' : 'Excluir ritual'}</Button>
     </div>}
   </>;
 }

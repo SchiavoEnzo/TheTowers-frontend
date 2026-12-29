@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api, recordName } from '../api';
@@ -12,7 +13,7 @@ function AdditionForm({ busy, children, onSubmit }) {
   }}>
     {children}
     {error && <p role="alert">{error}</p>}
-    <button disabled={busy}>Adicionar à ficha</button>
+    <Button disabled={busy}>Adicionar à ficha</Button>
   </form>;
 }
 
@@ -60,7 +61,7 @@ function CatalogPicker({ catalog, category, label, busy, excludeIds, preview, ex
       load(q);
     }}>
       <label>{`Pesquisar ${label} pelo nome`}<input name="q" maxLength={100} disabled={busy || loading} /></label>
-      <button disabled={busy || loading}>Pesquisar</button>
+      <Button disabled={busy || loading}>Pesquisar</Button>
       {loading && <p role="status">Carregando resultados…</p>}
       {error && <p role="alert">{error}</p>}
       {!loading && !error && !available.length && <p>Nenhum resultado disponível.</p>}
@@ -70,8 +71,8 @@ function CatalogPicker({ catalog, category, label, busy, excludeIds, preview, ex
           {available.map(({ _id, data }) => <option key={_id} value={_id}>{recordName(data)}</option>)}
         </select>
       </label>}
-      {nextPage && <button type="button" className="secondary" disabled={busy || loading}
-        onClick={() => load(request.q, nextPage)}>Carregar mais resultados</button>}
+      {nextPage && <Button type="button" className="secondary" disabled={busy || loading}
+        onClick={() => load(request.q, nextPage)}>Carregar mais resultados</Button>}
     </form>
     {record && <AdditionForm key={record._id} busy={busy || loading} onSubmit={(form) => onImport(record, form, catalog)}>
       <div className="dossier-catalog-preview"><h3>{recordName(record.data)}</h3>{preview(record.data)}</div>
@@ -91,7 +92,7 @@ export default function DossierAddition({ category, label, originLabel, createLa
         <option value="homebrews">Adicionar do Homebrew</option>
         <option value="public">Adicionar dos Modelos públicos</option>
       </select></label>
-      <button type="button" className="secondary" disabled={busy} onClick={onCancel}>Cancelar adição</button>
+      <Button type="button" className="secondary" disabled={busy} onClick={onCancel}>Cancelar adição</Button>
     </div>
     {source === 'new' && <AdditionForm busy={busy} onSubmit={onCreate}>
       <Fields disabled={busy} />

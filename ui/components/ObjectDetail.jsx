@@ -1,3 +1,5 @@
+import Icon from './Icon.jsx';
+import Button from './Button.jsx';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
@@ -18,14 +20,14 @@ export default function ObjectDetail({ record }) {
     } finally { setBusy(false); }
   }
   return <>
-    <Link to="/arquivo/homebrews?category=object">← Objetos no Homebrew</Link>
+    <Link to="/arquivo/homebrews?category=object"><Icon name="back" size="auxiliary" /> Objetos no Homebrew</Link>
     <h1>{record.data.caractheristics.name}</h1>
     <ObjectValues data={record.data} />
     {error && <p role="alert">{error}</p>}
     {record.canEdit && <>
       <p>Para excluir um objeto vinculado, primeiro desvincule-o das fichas que o utilizam e salve as alterações.</p>
       <div className="dossier-actions">{!busy && <Link to={'/objetos/' + record._id + '/editar'}>Editar objeto</Link>}
-        <button type="button" className="secondary" disabled={busy} onClick={remove}>{busy ? 'Excluindo…' : 'Excluir objeto'}</button>
+        <Button type="button" className="secondary" disabled={busy} onClick={remove}>{busy ? 'Excluindo…' : 'Excluir objeto'}</Button>
       </div>
     </>}
   </>;

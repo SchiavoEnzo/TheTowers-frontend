@@ -1,0 +1,13 @@
+Icons made by Lorc. Available on https://game-icons.net
+Licensed under Creative Commons Attribution 3.0 Unported:
+https://creativecommons.org/licenses/by/3.0/
+Author: https://lorcblog.blogspot.com/
+
+Selected SVGs: muscle-up, sprint, brain, heart-organ, magic-swirl, third-eye,
+shield-reflect, bullets.
+Original source pages: https://game-icons.net/1x1/lorc/NAME.html
+Download source: https://game-icons.net/icons/ffffff/transparent/1x1/lorc/NAME.svg
+Replace NAME with the corresponding name above.
+Presentation adaptation: transparent white SVGs rendered as monochrome CSS masks,
+scaled to the shared icon sizes. Source SVG paths were not modified.
+No canonical meanings for future The Towers symbols are asserted by these icons.

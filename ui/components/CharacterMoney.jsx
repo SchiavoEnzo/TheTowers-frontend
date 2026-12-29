@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
@@ -66,7 +67,7 @@ export default function CharacterMoney({ ids, balances, pending, canEdit, busy, 
   const allTypes = [...types, ...pending.map(({ id, preview }) => ({ _id: id, data: preview, pending: true }))];
   return <div className="character-money">
     <div className="dossier-section-heading"><h3>Dinheiro do personagem</h3>
-      {canEdit && !mode && <button type="button" disabled={busy || ids.length >= 500} onClick={() => open(null)}>Adicionar dinheiro</button>}
+      {canEdit && !mode && <Button type="button" disabled={busy || ids.length >= 500} onClick={() => open(null)}>Adicionar dinheiro</Button>}
     </div>
     {canEdit && <p><Link to="/arquivo/homebrews?category=money">Consultar tipos de dinheiro no Homebrew →</Link></p>}
     {!ids.length && <p>Nenhum dinheiro adicionado ao personagem.</p>}
@@ -77,10 +78,10 @@ export default function CharacterMoney({ ids, balances, pending, canEdit, busy, 
       {!type.unavailable && <p className="money-description">{type.data.desc}</p>}
       {canEdit && <div className="dossier-actions">
         {!type.unavailable && !type.pending && <Link to={'/ficha/money/' + type._id}>Consultar tipo</Link>}
-        <button type="button" className="secondary" disabled={busy || !!mode || type.unavailable} onClick={() => open(type._id)}>Editar quantia</button>
-        <button type="button" className="secondary" disabled={busy || !!mode || type.unavailable} onClick={async () => {
+        <Button type="button" className="secondary" disabled={busy || !!mode || type.unavailable} onClick={() => open(type._id)}>Editar quantia</Button>
+        <Button type="button" className="secondary" disabled={busy || !!mode || type.unavailable} onClick={async () => {
           if (window.confirm('Remover este dinheiro do personagem?')) await onChange({ id: type._id, remove: true });
-        }}>Remover dinheiro</button>
+        }}>Remover dinheiro</Button>
       </div>}
     </div>)}
     {mode && !mode.id && <MoneyAddition ids={ids} busy={busy} onChange={onChange} onClose={close} />}
@@ -88,8 +89,8 @@ export default function CharacterMoney({ ids, balances, pending, canEdit, busy, 
       <h4>Editar quantia do personagem</h4>
       <form className="money-amount-form" key={mode.id} onSubmit={editAmount}>
         <MoneyAmountField value={balances[mode.id]} disabled={busy} />
-        <div className="dossier-actions"><button disabled={busy}>Aplicar quantia</button>
-          <button type="button" className="secondary" disabled={busy} onClick={close}>Cancelar</button></div>
+        <div className="dossier-actions"><Button disabled={busy}>Aplicar quantia</Button>
+          <Button type="button" className="secondary" disabled={busy} onClick={close}>Cancelar</Button></div>
       </form>
     </div>}
     {error && <p role="alert">{error}</p>}

@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import React from "react";
 import CharacterDossier from "../components/CharacterDossier";
 import RitualDetail from "../components/RitualDetail";
@@ -71,7 +72,7 @@ export default function Detail() {
   const { kind } = useParams(), record = useLoaderData();
   const { data, _id: recordId } = record;
   if (kind === "public") return <>
-    <Link to="/arquivo/public">← Modelos públicos</Link>
+    <Link to="/arquivo/public"><Icon name="back" size="auxiliary" /> Modelos públicos</Link>
     <h1>{recordName(data)}</h1>
     {record.kind === "objects" ? <ObjectValues data={data} />
       : data.category === "ability" ? <AbilityValues data={data} />

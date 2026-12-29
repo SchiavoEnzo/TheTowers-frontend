@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React, { useEffect, useState } from 'react';
 import { Form, Link, useNavigate } from 'react-router';
 import { api, recordName } from '../api';
@@ -31,7 +32,7 @@ export default function CampaignAgentPicker({ excludeIds = [], busy, submitLabel
       setRequest({ q: new FormData(event.currentTarget).get('q').trim(), before: '' });
     }}>
       <label>Pesquisar meus agentes<input name="q" maxLength={100} disabled={busy || loading} /></label>
-      <button disabled={busy || loading}>Pesquisar</button>
+      <Button disabled={busy || loading}>Pesquisar</Button>
     </form>
     {loading && <p role="status">Carregando seus agentes…</p>}
     {error && <p role="alert">{error}</p>}
@@ -43,10 +44,10 @@ export default function CampaignAgentPicker({ excludeIds = [], busy, submitLabel
         <option value="">Selecione um agente seu</option>
         {available.map((record) => <option key={record._id} value={record._id}>{recordName(record.data)}</option>)}
       </select></label>
-      <button disabled={busy || loading || !available.some(({ _id }) => _id === selected)}>{submitLabel}</button>
+      <Button disabled={busy || loading || !available.some(({ _id }) => _id === selected)}>{submitLabel}</Button>
     </Form>}
-    {next && <button type="button" className="secondary" disabled={busy || loading} onClick={() => {
+    {next && <Button type="button" className="secondary" disabled={busy || loading} onClick={() => {
       setLoading(true); setError(''); setRequest({ ...request, before: next });
-    }}>Carregar mais agentes</button>}
+    }}>Carregar mais agentes</Button>}
   </div>;
 }

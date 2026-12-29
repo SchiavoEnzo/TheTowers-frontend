@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+import Button from '../components/Button.jsx';
 import React from "react";
 import {
   Form,
@@ -38,7 +40,7 @@ export default function NewCampaign() {
     busy = useNavigation().state !== "idle";
   return (
     <>
-      <Link to="/arquivo/campaigns">← Campanhas</Link>
+      <Link to="/arquivo/campaigns"><Icon name="back" size="auxiliary" /> Campanhas</Link>
       <h1>Nova campanha</h1>
       <Form method="post">
         <label>
@@ -76,7 +78,7 @@ export default function NewCampaign() {
           {!agents.length && "Nenhum agente cadastrado."}
         </fieldset>
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>Criar campanha</button>
+        <Button disabled={busy}>Criar campanha</Button>
       </Form>
     </>
   );

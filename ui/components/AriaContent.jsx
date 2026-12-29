@@ -1,10 +1,11 @@
+import Button from './Button.jsx';
 import React, { useEffect, useState } from 'react';
 import { sessionFetch } from '../api.js';
 import { Link } from 'react-router';
 
 export function PrivateDownload({ id, revisionId }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
-  return <><button className="secondary" disabled={busy} onClick={async () => {
+  return <><Button className="secondary" disabled={busy} onClick={async () => {
     setBusy(true); setError('');
     try {
       const query = new URLSearchParams({ variant: 'original', ...(revisionId ? { revisionId } : {}) });
@@ -13,7 +14,7 @@ export function PrivateDownload({ id, revisionId }) {
       const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement('a');
       link.href = url; link.download = 'aria-original.' + ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[blob.type] || 'bin'); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) { setError(e.message); } finally { setBusy(false); }
-  }}>Baixar original</button>{error && <p role="alert">{error}</p>}</>;
+  }}>Baixar original</Button>{error && <p role="alert">{error}</p>}</>;
 }
 
 export function PrivateImage({ id, revisionId, thumbnail = false, alt = '', caption, download = false }) {

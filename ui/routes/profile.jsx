@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+import Button from '../components/Button.jsx';
 import React from "react";
 import { Form, Link, useLoaderData, useActionData } from "react-router";
 import { api } from "../api";
@@ -20,7 +22,7 @@ export default function Profile() {
   const msg = useActionData();
   return (
     <>
-      <Link to="/central">← Central</Link>
+      <Link to="/central"><Icon name="back" size="auxiliary" /> Central</Link>
       <h1>Meu perfil</h1>
       <p>{email}</p>
       {profile.image && (
@@ -45,7 +47,7 @@ export default function Profile() {
             defaultValue={profile.image}
           />
         </label>
-        <button>Salvar perfil</button>
+        <Button>Salvar perfil</Button>
         <p role="status">{msg}</p>
       </Form>
     </>

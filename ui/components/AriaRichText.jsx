@@ -1,3 +1,4 @@
+import Button from './Button.jsx';
 import React from 'react';
 import { Mark, mergeAttributes } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
@@ -13,8 +14,8 @@ export default function AriaRichText({ value, onChange, entities }) {
     onUpdate: ({ editor }) => onChange(fromRichDoc(editor.getJSON())) });
   if (!editor) return <p>Preparando editor…</p>;
   return <div className="aria-rich-editor"><div className="aria-toolbar" role="group" aria-label="Formatação de texto">
-    {[['bold', 'Negrito', 'toggleBold'], ['italic', 'Itálico', 'toggleItalic'], ['underline', 'Sublinhado', 'toggleUnderline'], ['strike', 'Tachado', 'toggleStrike'], ['code', 'Código', 'toggleCode']].map(([mark, label, command]) => <button type="button" key={mark} aria-pressed={editor.isActive(mark)} onClick={() => editor.chain().focus()[command]().run()}>{label}</button>)}
+    {[['bold', 'Negrito', 'toggleBold'], ['italic', 'Itálico', 'toggleItalic'], ['underline', 'Sublinhado', 'toggleUnderline'], ['strike', 'Tachado', 'toggleStrike'], ['code', 'Código', 'toggleCode']].map(([mark, label, command]) => <Button type="button" key={mark} aria-pressed={editor.isActive(mark)} onClick={() => editor.chain().focus()[command]().run()}>{label}</Button>)}
     <label>Referenciar seleção<select defaultValue="" onChange={(event) => { if (event.target.value) editor.chain().focus().setMark('ariaReference', { entityId: event.target.value }).run(); event.target.value = ''; }}><option value="">Escolha uma entidade</option>{entities.map((e) => <option value={e._id} key={e._id}>{e.data.title}</option>)}</select></label>
-    <button type="button" onClick={() => editor.chain().focus().unsetMark('ariaReference').run()}>Remover referência</button>
+    <Button type="button" onClick={() => editor.chain().focus().unsetMark('ariaReference').run()}>Remover referência</Button>
   </div><EditorContent editor={editor} /></div>;
 }

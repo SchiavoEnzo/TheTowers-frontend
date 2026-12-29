@@ -1,4 +1,7 @@
+import Button from '../components/Button.jsx';
 import React from "react";
+import Icon from '../components/Icon.jsx';
+import { PageHeading, EmptyState } from '../components/VisualSystem.jsx';
 import {
   Form,
   Link,
@@ -21,11 +24,11 @@ export default function Catalog() {
   const homebrew = ["homebrews", "public"].includes(kind);
   if (rows.length) next.set("before", rows.at(-1)._id);
   return (
-    <>
-      <Link to="/central">← Central</Link>
-      <h1>{catalogs[kind]}</h1>
+    <article className="tt-catalog">
+      <Link className="tt-back-link" to="/central"><Icon name="back" size="auxiliary" />Central</Link>
+      <PageHeading icon={kind} eyebrow={templates ? 'Arquivo compartilhado' : 'Arquivo de campo'} title={catalogs[kind]}><p>{templates ? 'Modelos públicos disponíveis para consultar e copiar.' : 'Consulte, organize e desenvolva seus registros.'}</p></PageHeading>
       {homebrew && <p><Link to="/arquivo/homebrews">Meu Homebrew</Link>{' · '}<Link to="/arquivo/public">Modelos públicos</Link></p>}
-      <Form method="get">
+      <Form method="get" className="tt-catalog-filters">
         {kind === "homebrews" && <label>Catálogo<select name="scope" defaultValue={query.get("scope") || "mine"}>
           <option value="mine">Meu Homebrew</option><option value="public">Público · modelos para copiar</option>
         </select></label>}
@@ -45,7 +48,7 @@ export default function Catalog() {
           Pesquisar por nome
           <input name="q" maxLength={100} defaultValue={query.get("q") || ""} />
         </label>
-        <button>Pesquisar</button>
+        <Button>Pesquisar</Button>
       </Form>
       {kind === "campaigns" && (
         <p>
@@ -62,19 +65,20 @@ export default function Catalog() {
       </div>}
       {kind === "objects" && <p><Link to="/objetos/novo">+ Criar objeto</Link></p>}
       {kind === "money" && <p><Link to="/dinheiro/novo">+ Criar tipo de dinheiro</Link></p>}
-      <nav>
+      <nav className="tt-catalog-grid" aria-label="Registros do arquivo">
         {rows.map(({ _id, data, kind: resource, visibility }) => {
           const target = visibility === "public" ? "public" : kind === "homebrews" && ["objects", "money"].includes(resource) ? resource : kind;
-          return <Link key={_id} to={"/ficha/" + target + "/" + _id}>
+          return <Link className="tt-record-card" key={_id} to={"/ficha/" + target + "/" + _id}>
+            <div className="tt-record-top"><Icon name={resource || kind} size="navigation" /><span className="tt-badge">{visibility === 'public' ? 'Público' : 'Pessoal'}</span></div>
             <small>
               {visibility === "public" ? "Modelo público · " : ""}{data.class || data.element || categoryLabels[data.category] || catalogs[resource] || catalogs[target]}
             </small>
-            <h2>{recordName(data)}</h2>Abrir dossiê →
+            <h2>{recordName(data)}</h2><span className="tt-record-open">Abrir dossiê <Icon name="forward" size="auxiliary" /></span>
           </Link>
         })}
       </nav>
-      {!rows.length && <p>Nenhum registro encontrado.</p>}
+      {!rows.length && <EmptyState icon={kind} title="Nenhum registro encontrado">Ajuste a pesquisa ou crie seu primeiro registro.</EmptyState>}
       {rows.length === 100 && <Link to={"?" + next}>Próxima página →</Link>}
-    </>
+    </article>
   );
 }
